@@ -492,7 +492,6 @@
                     </a>
                     <ul class="sidebar-submenu">
                         <li><a href="/sertifikat/template"><i class="far fa-circle"></i> Template</a></li>
-                        <li><a href="/sertifikat/generate"><i class="far fa-circle"></i> Generate</a></li>
                         <li><a href="/sertifikat/penerima"><i class="far fa-circle"></i> Penerima</a></li>
                     </ul>
                 </li>

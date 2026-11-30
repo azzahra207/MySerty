@@ -42,6 +42,6 @@ class Certificates extends Model
 
     public function details(): HasMany
     {
-        return $this->hasMany(DetailCertificate::class, 'id_Sertifikat');
+        return $this->hasMany(DetailsCertificate::class, 'id_Sertifikat');
     }
 }

@@ -1,52 +1,43 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BerandaController;
+use App\Http\Controllers\OrganisasiController;
+use App\Http\Controllers\SertifikatController;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
-
-// Route::get('/', function () {
-//     return view('welcome');
-// });
-use App\Http\Controllers\EksporController;
 Route::get('/logout', 'App\Http\Controllers\Auth\LoginController@logout')->name('logout');
 Auth::routes(['verify' => true]);
-Route::get('/',[App\Http\Controllers\BerandaController::class, 'index'])->name('home');
-Route::get('/home',[App\Http\Controllers\BerandaController::class, 'index'])->name('home');
-Route::middleware(['auth'])->group(function () {
-    Route::get('/dashboard',[App\Http\Controllers\BerandaController::class, 'dashboard'])->name('dashboard')->middleware('verified');
-    Route::post('/organisasi/join', [App\Http\Controllers\OrganisasiController::class, 'join'])->name('organisasi.join')->middleware('throttle:5,1');
-    Route::post('/organisasi/keluar/{idOrg}/{idUser}', [App\Http\Controllers\OrganisasiController::class, 'keluar'])->name('organisasi.keluar');
-    Route::post('/organisasi/ubah_role/{id}', [App\Http\Controllers\OrganisasiController::class, 'ubah_role'])->name('organisasi.ubah.role');
-    Route::resource('organisasi', App\Http\Controllers\OrganisasiController::class)->except('show');
-    Route::get('/organisasi/member', [App\Http\Controllers\OrganisasiController::class, 'member'])->name('organisasi.member');
-    Route::put('/organisasi/{id}', [App\Http\Controllers\OrganisasiController::class, 'update'])->name('organisasi.update');
-    Route::resource('sertifikat', App\Http\Controllers\SertifikatController::class)->except('show');
-    Route::get('/sertifikat/template', [App\Http\Controllers\SertifikatController::class, 'index'])->name('sertifikat.template');
 
-    Route::get('/template', [App\Http\Controllers\SertifikatController::class, 'index'])->name('index');
-    Route::post('/template', [App\Http\Controllers\SertifikatController::class, 'store'])->name('store');
+Route::get('/', [BerandaController::class, 'index'])->name('home');
+Route::get('/home', [BerandaController::class, 'index'])->name('home');
+
+Route::middleware(['auth'])->group(function () {
+
+    Route::get('/dashboard', [BerandaController::class, 'dashboard'])
+        ->name('dashboard')->middleware('verified');
+
+    // Organisasi
+    Route::post('/organisasi/join', [OrganisasiController::class, 'join'])->name('organisasi.join')->middleware('throttle:5,1');
+    Route::post('/organisasi/keluar/{idOrg}/{idUser}', [OrganisasiController::class, 'keluar'])->name('organisasi.keluar');
+    Route::post('/organisasi/ubah_role/{id}', [OrganisasiController::class, 'ubah_role'])->name('organisasi.ubah.role');
+    Route::get('/organisasi/member', [OrganisasiController::class, 'member'])->name('organisasi.member');
+    Route::resource('organisasi', OrganisasiController::class)->except('show');
+
+    Route::get('/sertifikat/template', [SertifikatController::class, 'index'])->name('sertifikat.template');
+    Route::post('sertifikat/{sertifikat}/import', [SertifikatController::class, 'import'])->name('sertifikat.import');
+    Route::get('sertifikat/{sertifikat}/template-import', [SertifikatController::class, 'templateImport'])->name('sertifikat.template-import');
+    Route::resource('sertifikat', SertifikatController::class)->except('show');
+    
+    Route::get('/sertifikat/{sertifikat}/export-data', [App\Http\Controllers\EksporController::class, 'exportData'])->name('sertifikat.export-data');
     
     });
-    Route::get('/template/{certificate}/edit', [App\Http\Controllers\SertifikatController::class, 'edit'])->name('edit');
-    Route::put('/template/{certificate}', [App\Http\Controllers\SertifikatController::class, 'update'])->name('update');
-    Route::delete('/template/{certificate}', [App\Http\Controllers\SertifikatController::class, 'destroy'])->name('destroy');
-
 
 Route::view('/sertifikat/generate', 'sertifikat.generate');
 Route::view('/sertifikat/penerima', 'sertifikat.penerima');
 Route::view('/users', 'users.index');
 Route::view('/pengaturan', 'pengaturan.index');
 
-Route::get('/clear-cache', function() {
+Route::get('/clear-cache', function () {
     Artisan::call('config:clear');
     Artisan::call('cache:clear');
     Artisan::call('view:clear');

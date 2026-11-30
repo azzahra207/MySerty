@@ -198,8 +198,7 @@
 <!-- Modal Edit Organisasi -->
 <div class="modal fade" id="modalEdit" tabindex="-1">
     <div class="modal-dialog">
-        <form id="formEdit" action="{{ route('organisasi.update', ['id' => '__ID__']) }}" data-action-template="{{ route('organisasi.update', ['id' => '__ID__']) }}" method="POST" enctype="multipart/form-data" class="modal-content">
-            @csrf
+            <form id="formEdit" action="{{ route('organisasi.update', '__ID__') }}" data-action-template="{{ route('organisasi.update', '__ID__') }}" method="POST" enctype="multipart/form-data" class="modal-content">            @csrf
             @method('PUT')
 
             <div class="modal-header">

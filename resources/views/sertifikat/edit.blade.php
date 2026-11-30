@@ -1,231 +1,1775 @@
 @extends('layouts.app')
 @section('page-title', 'Editor Sertifikat')
 @section('breadcrumb', 'Sertifikat / Editor')
-@section('editor', '1') {{-- tampil layar penuh di bawah menu atas, tanpa judul halaman --}}
 
 @push('styles')
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,400;0,700;1,400;1,700&display=swap">
 <style>
-html, body { height: 100%; }
-body { display: flex; flex-direction: column; overflow: hidden; font-size: 14px; }
-.ed-bar { height: 56px; flex: none; background: var(--sk-surface); }
-#pname { border-color: transparent; font-weight: 600; max-width: 320px; }
-#pname:hover, #pname:focus { border-color: var(--sk-line); }
-.ed-body { flex: 1; display: flex; min-height: 0; }
-.ed-left { width: 320px; flex: none; border-right: 1px solid var(--sk-line); display: flex; flex-direction: column; background: var(--sk-surface); min-height: 0; }
-.ed-left .nav-tabs .nav-link { border: 0; border-bottom: 2px solid transparent; color: var(--bs-secondary-color); font-weight: 600; border-radius: 0; }
-.ed-left .nav-tabs .nav-link.active { color: var(--sk-primary); border-bottom-color: var(--sk-primary); }
-.ed-pane { flex: 1; overflow: auto; padding: 16px; }
-.fi { cursor: pointer; min-width: 0; }
-.fi .text-truncate { min-width: 0; }
-.fi > span:last-child { white-space: nowrap; }
-.fi.active { border-color: var(--sk-primary) !important; background: var(--sk-sel); }
-.chip { border: 1px solid var(--sk-chip-line); background: var(--sk-chip-bg); color: var(--sk-chip-text); border-radius: 99px; padding: 2px 9px; font-size: 12px; cursor: pointer; }
-#dataText { font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-height: 150px; white-space: pre; }
-.dtable { max-height: 260px; overflow: auto; }
-.dtable th { position: sticky; top: 0; }
-.dtable tbody tr { cursor: pointer; }
-.dtable tr.on td { background: var(--sk-sel); }
-.ed-center { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--sk-canvas); }
-#stageWrap { flex: 1; overflow: auto; display: flex; padding: 28px; }
-#stage { flex: none; margin: auto; position: relative; box-shadow: 0 6px 30px #0002; background: #fff; user-select: none; touch-action: none; }
-#stage img { display: block; width: 100%; height: 100%; pointer-events: none; }
-.fld { position: absolute; white-space: pre; line-height: 1.2; cursor: move; padding: 0 2px; outline: 1px dashed transparent; }
-.fld:hover { outline-color: var(--sk-primary-soft); }
-.fld.on { outline: 2px dashed var(--sk-primary); }
-.add-btn { font-size: 12px; padding: 8px 4px; }
-.fld-box { padding: 0; }
-.fld-box .inner { width: 100%; height: 100%; }
-.fld-box img, .fld-box svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-.rh { position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; background: var(--sk-primary); border: 2px solid #fff; border-radius: 3px; cursor: nwse-resize; box-shadow: 0 0 0 1px var(--sk-primary); }
-.vguide { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed #ef4444; pointer-events: none; display: none; }
+.main-content {
+    padding: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+}
+
+.ed {
+    --ed-line: #e2e8f0;
+    --ed-primary: #2c7a4d;
+    --ed-sel: #e8f5ee;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    font-size: 14px;
+    height: calc(100vh - var(--topbar-height));
+    height: calc(100dvh - var(--topbar-height));
+}
+
+.ed-bar {
+    height: 52px;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--ed-line);
+}
+
+#pname {
+    border-color: transparent;
+    font-weight: 600;
+    max-width: 320px;
+}
+
+#pname:hover,
+#pname:focus {
+    border-color: var(--ed-line);
+}
+
+.ed-body {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+}
+
+.ed-left {
+    width: 340px;
+    flex: none;
+    border-right: 1px solid var(--ed-line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.ed-left .nav-link {
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.ed-left .nav-link.active {
+    color: var(--ed-primary);
+    border-bottom-color: var(--ed-primary);
+    background: none;
+}
+
+.ed-pane {
+    flex: 1;
+    overflow: auto;
+    padding: 14px;
+}
+
+.fi {
+    min-width: 0;
+}
+
+.fi.active {
+    border-color: var(--ed-primary) !important;
+    background: var(--ed-sel) !important;
+    color: #1e2a3e !important;
+}
+
+.chip {
+    border: 1px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #334155;
+    border-radius: 99px;
+    padding: 1px 9px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.dtable {
+    max-height: 340px;
+    overflow: auto;
+}
+
+.dtable th {
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    white-space: nowrap;
+}
+
+.dtable td {
+    padding: 0;
+}
+
+.dtable td.n {
+    padding: 2px 6px;
+    color: #94a3b8;
+    cursor: pointer;
+    width: 34px;
+}
+
+.dtable input {
+    border: 0;
+    border-radius: 0;
+    min-width: 120px;
+    background: transparent;
+}
+
+.dtable tr.on td {
+    background: var(--ed-sel);
+}
+
+.ed-center {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: #e9edf2;
+}
+
+.ed-tool {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-bottom: 1px solid var(--ed-line);
+    background: #f8fafc;
+    font-size: 13px;
+}
+
+#stageWrap {
+    flex: 1;
+    overflow: auto;
+    display: flex;
+    padding: 24px;
+}
+
+#stageBox {
+    margin: auto;
+    flex: none;
+    position: relative;
+}
+
+#stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    box-shadow: 0 6px 30px #0002;
+    user-select: none;
+    touch-action: none;
+}
+
+.fld {
+    position: absolute;
+    cursor: move;
+    white-space: pre;
+    line-height: 1.2;
+    outline: 1px dashed transparent;
+}
+
+.fld:hover {
+    outline-color: #86c5a0;
+}
+
+.fld.on {
+    outline: 2px dashed var(--ed-primary);
+}
+
+.fld .in {
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6);
+    border-radius: 2px;
+}
+
+.fld.t-image .in,
+.fld.t-qrcode .in {
+    height: 100%;
+}
+
+.fld img,
+.fld svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+}
+
+.fld .ph {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    color: #94a3b8;
+    font: 12px sans-serif;
+    border: 1px dashed #cbd5e1;
+}
+
+.fld .rh {
+    display: none;
+    position: absolute;
+    right: -7px;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    background: var(--ed-primary);
+    border: 2px solid #fff;
+    border-radius: 3px;
+    cursor: nwse-resize;
+}
+
+.fld.on .rh {
+    display: block;
+}
+
+.vguide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1px dashed #ef4444;
+    pointer-events: none;
+    display: none;
+}
+
+.add-btn {
+    font-size: 12px;
+    padding: 8px 4px;
+}
+
 @media (max-width: 860px) {
-  .ed-body { flex-direction: column-reverse; }
-  .ed-left { width: 100%; height: 45%; border-right: 0; border-top: 1px solid var(--sk-line); }
-  #pname { max-width: 140px; } .hide-sm { display: none !important; }
-  #stageWrap { padding: 12px; }
+    .ed-body {
+        flex-direction: column-reverse;
+    }
+
+    .ed-left {
+        width: 100%;
+        height: 45%;
+        border-right: 0;
+        border-top: 1px solid var(--ed-line);
+    }
+
+    #pname {
+        max-width: 140px;
+    }
+
+    .hide-sm {
+        display: none !important;
+    }
+
+    #stageWrap {
+        padding: 12px;
+    }
 }
 </style>
 @endpush
 
 @section('content')
-{{-- Bilah editor: nama project, status simpan, ganti desain, generate --}}
-<div class="ed-bar d-flex align-items-center gap-2 px-3 border-bottom">
-  <a class="btn btn-light border btn-sm" href="{{ url('/dashboard') }}" title="Kembali ke dashboard" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
-  <input id="pname" class="form-control form-control-sm" aria-label="Nama sertifikat">
-  <span id="status" class="small text-muted text-nowrap hide-sm"></span>
-  <span class="flex-grow-1"></span>
-  <button class="btn btn-light border btn-sm" id="bgBtn"><i class="bi bi-image me-1"></i><span class="hide-sm">Ganti desain</span></button>
-  <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
-  <button class="btn btn-primary btn-sm" id="genBtn"><i class="bi bi-download me-1"></i>Generate</button>
+<div class="ed">
+    <div class="ed-bar">
+        <a class="btn btn-light border btn-sm" href="{{ $urls['index'] }}" title="Kembali" aria-label="Kembali">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <input id="pname" class="form-control form-control-sm" aria-label="Judul sertifikat" value="{{ $project['name'] }}">
+        <span id="status" class="small text-muted text-nowrap hide-sm"></span>
+        <span class="flex-grow-1"></span>
+        <button type="button" class="btn btn-light border btn-sm" id="bgBtn">
+            <i class="bi bi-image me-1"></i><span class="hide-sm">Ganti background</span>
+        </button>
+        <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp" hidden>
+        <button type="button" class="btn btn-success btn-sm" id="saveBtn">
+            <i class="fas fa-save"></i> Simpan
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="exportBtn">
+            <i class="bi bi-download me-1"></i>Ekspor
+        </button>
+    </div>
+
+    <div class="ed-body">
+        <div class="ed-left">
+            <ul class="nav nav-fill border-bottom">
+                <li class="nav-item">
+                    <button type="button" class="nav-link active" data-tab="elem">Elemen</button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" data-tab="data">
+                        Data <span id="rowCount" class="badge text-bg-light border"></span>
+                    </button>
+                </li>
+            </ul>
+
+            {{-- ============ TAB ELEMEN ============ --}}
+            <div class="ed-pane" id="t-elem">
+                <div class="small fw-semibold mb-2">Tambah elemen</div>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <button type="button" class="btn btn-success w-100 add-btn" id="addTextBtn">
+                            <i class="bi bi-fonts d-block fs-5"></i>Teks
+                        </button>
+                    </div>
+                    <div class="col-4">
+                        <button type="button" class="btn btn-outline-success w-100 add-btn" id="addImgBtn">
+                            <i class="bi bi-image d-block fs-5"></i>Gambar
+                        </button>
+                    </div>
+                    <div class="col-4">
+                        <button type="button" class="btn btn-outline-success w-100 add-btn" id="addQrBtn">
+                            <i class="bi bi-qr-code d-block fs-5"></i>QR code
+                        </button>
+                    </div>
+                </div>
+                <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp" hidden>
+                <div class="form-text">Setiap <b>label</b> elemen teks menjadi satu kolom di tab Data.</div>
+
+                <div class="d-grid gap-2 my-3" id="flist"></div>
+
+                <div id="props" class="d-none border-top pt-3">
+                    <label class="form-label small fw-semibold mb-1" for="pLabel">Label (nama kolom data)</label>
+                    <input id="pLabel" class="form-control form-control-sm">
+
+                    {{-- teks --}}
+                    <div id="boxText" class="mt-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="pStatic">
+                            <label class="form-check-label small" for="pStatic">Teks tetap (tidak diambil dari data)</label>
+                        </div>
+                        <div id="rowText" class="mt-1 d-none">
+                            <textarea id="pText" rows="2" class="form-control form-control-sm" aria-label="Isi teks tetap"></textarea>
+                        </div>
+                        <label class="form-label small fw-semibold mb-1 mt-2" for="pFont">Font</label>
+                        <select id="pFont" class="form-select form-select-sm"></select>
+                        <div class="row g-2 mt-1">
+                            <div class="col">
+                                <label class="form-label small fw-semibold mb-1" for="pSize">Ukuran (px)</label>
+                                <input id="pSize" type="number" min="4" max="2000" class="form-control form-control-sm">
+                            </div>
+                            <div class="col">
+                                <label class="form-label small fw-semibold mb-1" for="pColor">Warna</label>
+                                <input id="pColor" type="color" class="form-control form-control-sm form-control-color w-100">
+                            </div>
+                        </div>
+                        <div class="row g-2 mt-1">
+                            <div class="col">
+                                <div class="small fw-semibold mb-1">Rata</div>
+                                <div class="btn-group btn-group-sm w-100" id="pAlign">
+                                    <button type="button" class="btn btn-outline-secondary" data-v="left" title="Kiri"><i class="bi bi-text-left"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary" data-v="center" title="Tengah"><i class="bi bi-text-center"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary" data-v="right" title="Kanan"><i class="bi bi-text-right"></i></button>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="small fw-semibold mb-1">Gaya</div>
+                                <div class="btn-group btn-group-sm w-100">
+                                    <button type="button" class="btn btn-outline-secondary" id="pBold" title="Tebal"><i class="bi bi-type-bold"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary" id="pItalic" title="Miring"><i class="bi bi-type-italic"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- gambar --}}
+                    <div id="boxImg" class="mt-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <img id="pImgPrev" alt="Pratinjau" class="border rounded bg-light" style="width:64px;height:64px;object-fit:contain">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="pImgChange">
+                                <i class="bi bi-arrow-repeat me-1"></i>Ganti gambar
+                            </button>
+                        </div>
+                    </div>
+
+                    {{-- QR --}}
+                    <div id="boxQr" class="mt-2">
+                        <label class="form-label small fw-semibold mb-1" for="pQrText">Isi QR code</label>
+                        <textarea id="pQrText" rows="2" class="form-control form-control-sm"></textarea>
+                        <div class="form-text">Pakai <b>&#123;&#123;Label&#125;&#125;</b> agar berbeda tiap penerima. Klik label:</div>
+                        <div class="d-flex flex-wrap gap-1 mt-1" id="pQrChips"></div>
+                        <div class="row g-2 mt-1">
+                            <div class="col">
+                                <label class="form-label small fw-semibold mb-1" for="pQrColor">Warna</label>
+                                <input id="pQrColor" type="color" class="form-control form-control-sm form-control-color w-100">
+                            </div>
+                            <div class="col d-flex align-items-end">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="pQrBg">
+                                    <label class="form-check-label small" for="pQrBg">Latar putih</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {{-- umum --}}
+                    <div class="row g-2 mt-1">
+                        <div class="col">
+                            <label class="form-label small fw-semibold mb-1" for="pX">X</label>
+                            <input id="pX" type="number" class="form-control form-control-sm">
+                        </div>
+                        <div class="col">
+                            <label class="form-label small fw-semibold mb-1" for="pY">Y</label>
+                            <input id="pY" type="number" class="form-control form-control-sm">
+                        </div>
+                        <div class="col">
+                            <label class="form-label small fw-semibold mb-1" for="pW">Lebar</label>
+                            <input id="pW" type="number" min="10" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <label class="form-label small fw-semibold mb-1 mt-2" for="pOpacity">Transparansi: <span id="pOpacityVal"></span></label>
+                    <input id="pOpacity" type="range" min="10" max="100" class="form-range">
+                    <div class="d-flex flex-wrap gap-2 mt-2">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="centerBtn">
+                            <i class="bi bi-arrows-collapse-vertical me-1"></i>Ke tengah
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="upBtn" title="Ke depan"><i class="bi bi-layer-forward"></i></button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="downBtn" title="Ke belakang"><i class="bi bi-layer-backward"></i></button>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" id="dupBtn">
+                            <i class="bi bi-copy me-1"></i>Duplikat
+                        </button>
+                        <button type="button" class="btn btn-outline-danger btn-sm" id="delBtn">
+                            <i class="bi bi-trash me-1"></i>Hapus
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ============ TAB DATA ============ --}}
+            <div class="ed-pane d-none" id="t-data">
+                <p class="form-text mt-0">Satu baris = satu sertifikat. Kolom mengikuti label elemen teks. Header CSV harus sama dengan label.</p>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <button type="button" class="btn btn-outline-success btn-sm" id="importBtn">
+                        <i class="bi bi-filetype-csv me-1"></i>Import CSV
+                    </button>
+                    <input type="file" id="csvFile" accept=".csv,.txt" hidden>
+                    <input type="file" id="rowImgFile" accept="image/png,image/jpeg,image/webp" hidden>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="tplBtn">
+                        <i class="bi bi-download me-1"></i>Template CSV
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" id="addRowBtn">
+                        <i class="bi bi-plus-lg me-1"></i>Baris
+                    </button>
+                    <button type="button" class="btn btn-outline-danger btn-sm" id="clearBtn">Kosongkan</button>
+                </div>
+                <div id="importMsg"></div>
+                <div class="dtable border rounded" id="dtable"></div>
+            </div>
+        </div>
+
+        <div class="ed-center">
+            <div class="ed-tool">
+                Pratinjau
+                <button type="button" class="btn btn-light border btn-sm py-0" id="prevRow" aria-label="Sebelumnya">
+                    <i class="bi bi-chevron-left"></i>
+                </button>
+                <b id="rowLabel">-</b>
+                <button type="button" class="btn btn-light border btn-sm py-0" id="nextRow" aria-label="Berikutnya">
+                    <i class="bi bi-chevron-right"></i>
+                </button>
+                <span class="flex-grow-1"></span>
+                <span id="sizeLabel" class="text-muted hide-sm me-2"></span>
+                <div class="btn-group btn-group-sm">
+                    <button type="button" class="btn btn-light border py-0" id="zoomOut" aria-label="Perkecil"><i class="bi bi-zoom-out"></i></button>
+                    <button type="button" class="btn btn-light border py-0 fw-semibold" id="zoomLabel" style="min-width:54px" title="Klik untuk 100%">100%</button>
+                    <button type="button" class="btn btn-light border py-0" id="zoomIn" aria-label="Perbesar"><i class="bi bi-zoom-in"></i></button>
+                </div>
+                <button type="button" class="btn btn-light border btn-sm py-0" id="zoomFit">
+                    <i class="bi bi-arrows-angle-contract me-1"></i><span class="hide-sm">Pas layar</span>
+                </button>
+            </div>
+            <div id="stageWrap">
+                <div id="stageBox">
+                    <div id="stage" style="background-image: url('{{ asset('storage/' . $sertifikat->Background) }}'); background-size: 100% 100%; background-repeat: no-repeat;">
+                        <div class="vguide" id="vguide"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<div class="ed-body">
-  <div class="ed-left">
-    <ul class="nav nav-tabs nav-fill" role="tablist">
-      <li class="nav-item"><button class="nav-link active" data-tab="text">Elemen</button></li>
-      <li class="nav-item"><button class="nav-link" data-tab="data">Data <span id="rowCount" class="badge text-bg-light border"></span></button></li>
-    </ul>
-
-    {{-- TAB ELEMEN --}}
-    <div class="ed-pane" id="t-text">
-      <div class="small fw-semibold mb-2">Tambah elemen</div>
-      <div class="row g-2">
-        <div class="col-4"><button class="btn btn-primary w-100 add-btn" id="addBtn"><i class="bi bi-fonts d-block fs-5"></i>Teks</button></div>
-        <div class="col-4"><button class="btn btn-outline-primary w-100 add-btn" id="addImgBtn"><i class="bi bi-image d-block fs-5"></i>Gambar</button></div>
-        <div class="col-4"><button class="btn btn-outline-primary w-100 add-btn" id="addQrBtn"><i class="bi bi-qr-code d-block fs-5"></i>QR code</button></div>
-      </div>
-      <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
-      <div class="form-text">Gambar: logo, tanda tangan, cap, atau barcode. QR code bisa berbeda tiap penerima.</div>
-      <div class="d-grid gap-2 my-3" id="flist"></div>
-      <div id="props" class="d-none">
-        <div id="boxText">
-        <label class="form-label small fw-semibold mb-1" for="pText">Isi teks</label>
-        <textarea id="pText" rows="2" class="form-control form-control-sm"></textarea>
-        <div class="form-text">Tulis <b>@{{NamaKolom}}</b> untuk diisi dari data. Klik kolom:</div>
-        <div class="d-flex flex-wrap gap-1 mt-1" id="pChips"></div>
-        <label class="form-label small fw-semibold mb-1 mt-3" for="pFont">Font</label>
-        <select id="pFont" class="form-select form-select-sm"></select>
-        <div class="row g-2 mt-1">
-          <div class="col"><label class="form-label small fw-semibold mb-1" for="pSize">Ukuran (px)</label><input id="pSize" type="number" min="4" max="2000" class="form-control form-control-sm"></div>
-          <div class="col"><label class="form-label small fw-semibold mb-1" for="pColor">Warna</label><input id="pColor" type="color" class="form-control form-control-sm form-control-color w-100"></div>
+<!-- Modal Ekspor -->
+<div class="modal fade" id="exportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ekspor Sertifikat</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Format</label>
+                        <select id="expFormat" class="form-select">
+                            <option value="png">PNG (Zip)</option>
+                            <option value="jpg">JPG (Zip)</option>
+                            <option value="pdf">PDF (Zip)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Cari Penerima</label>
+                        <input type="text" id="expSearch" class="form-control" placeholder="Ketik nama penerima...">
+                    </div>
+                </div>
+                <div class="border rounded p-2" style="max-height: 300px; overflow-y: auto;">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="expAll" checked>
+                        <label class="form-check-label fw-bold" for="expAll">Pilih Semua</label>
+                    </div>
+                    <div id="expList"></div>
+                </div>
+                <div class="progress mt-3 d-none" id="expProgress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
+                </div>
+                <div class="small text-muted mt-2" id="expStatus"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" id="expGo">Mulai Download</button>
+            </div>
         </div>
-        <div class="row g-2 mt-1">
-          <div class="col"><div class="small fw-semibold mb-1">Rata</div>
-            <div class="btn-group btn-group-sm w-100" id="pAlign">
-              <button class="btn btn-outline-secondary" data-v="left" title="Kiri"><i class="bi bi-text-left"></i></button>
-              <button class="btn btn-outline-secondary" data-v="center" title="Tengah"><i class="bi bi-text-center"></i></button>
-              <button class="btn btn-outline-secondary" data-v="right" title="Kanan"><i class="bi bi-text-right"></i></button>
-            </div></div>
-          <div class="col"><div class="small fw-semibold mb-1">Gaya</div>
-            <div class="btn-group btn-group-sm w-100">
-              <button class="btn btn-outline-secondary" id="pBold" title="Tebal"><i class="bi bi-type-bold"></i></button>
-              <button class="btn btn-outline-secondary" id="pItalic" title="Miring"><i class="bi bi-type-italic"></i></button>
-            </div></div>
-        </div>
-        <label class="form-label small fw-semibold mb-1 mt-2" for="pMax">Lebar maksimal (0 = bebas)</label>
-        <input id="pMax" type="number" min="0" class="form-control form-control-sm">
-        <div class="form-text">Teks yang lebih panjang otomatis mengecil. Berguna untuk nama panjang.</div>
-        </div>
-
-        {{-- pengaturan gambar --}}
-        <div id="boxImg">
-          <div class="d-flex align-items-center gap-2">
-            <img id="pImgPrev" alt="Pratinjau gambar" class="border rounded bg-light" style="width:64px;height:64px;object-fit:contain">
-            <button class="btn btn-outline-secondary btn-sm" id="pImgChange"><i class="bi bi-arrow-repeat me-1"></i>Ganti gambar</button>
-          </div>
-          <label class="form-label small fw-semibold mb-1 mt-3" for="pImgW">Lebar (px)</label>
-          <input id="pImgW" type="number" min="10" class="form-control form-control-sm">
-          <label class="form-label small fw-semibold mb-1 mt-2" for="pOpacity">Transparansi: <span id="pOpacityVal"></span></label>
-          <input id="pOpacity" type="range" min="10" max="100" class="form-range">
-          <div class="form-text">Tarik kotak biru di pojok gambar untuk mengubah ukuran.</div>
-        </div>
-
-        {{-- pengaturan QR --}}
-        <div id="boxQr">
-          <label class="form-label small fw-semibold mb-1" for="pQrText">Isi QR code</label>
-          <textarea id="pQrText" rows="2" class="form-control form-control-sm" placeholder="https://contoh.com/verifikasi?nama=@{{Nama}}"></textarea>
-          <div class="form-text">Bisa link atau teks. Pakai <b>@{{NamaKolom}}</b> supaya QR tiap orang berbeda. Klik kolom:</div>
-          <div class="d-flex flex-wrap gap-1 mt-1" id="pQrChips"></div>
-          <div class="row g-2 mt-2">
-            <div class="col"><label class="form-label small fw-semibold mb-1" for="pQrSize">Ukuran (px)</label><input id="pQrSize" type="number" min="40" class="form-control form-control-sm"></div>
-            <div class="col"><label class="form-label small fw-semibold mb-1" for="pQrColor">Warna</label><input id="pQrColor" type="color" class="form-control form-control-sm form-control-color w-100"></div>
-          </div>
-          <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="pQrBg"><label class="form-check-label small" for="pQrBg">Latar putih (lebih mudah di-scan)</label></div>
-        </div>
-
-        {{-- pengaturan umum --}}
-        <div class="row g-2 mt-1">
-          <div class="col"><label class="form-label small fw-semibold mb-1" for="pX">Posisi X</label><input id="pX" type="number" class="form-control form-control-sm"></div>
-          <div class="col"><label class="form-label small fw-semibold mb-1" for="pY">Posisi Y</label><input id="pY" type="number" class="form-control form-control-sm"></div>
-        </div>
-        <div class="d-flex flex-wrap gap-2 mt-3">
-          <button class="btn btn-outline-secondary btn-sm" id="centerBtn"><i class="bi bi-arrows-collapse-vertical me-1"></i>Ke tengah</button>
-          <button class="btn btn-outline-secondary btn-sm" id="upBtn" title="Pindah ke lapisan depan"><i class="bi bi-layer-forward"></i></button>
-          <button class="btn btn-outline-secondary btn-sm" id="downBtn" title="Pindah ke lapisan belakang"><i class="bi bi-layer-backward"></i></button>
-          <button class="btn btn-outline-secondary btn-sm" id="dupBtn"><i class="bi bi-copy me-1"></i>Duplikat</button>
-          <button class="btn btn-outline-danger btn-sm" id="delBtn"><i class="bi bi-trash me-1"></i>Hapus</button>
-        </div>
-      </div>
     </div>
-
-    {{-- TAB DATA --}}
-    <div class="ed-pane d-none" id="t-data">
-      <p class="form-text mt-0">Baris pertama = nama kolom. Tempel dari Excel/Google Sheets atau upload CSV. Satu baris = satu sertifikat.</p>
-      <div class="d-flex gap-2 mb-2">
-        <button class="btn btn-outline-secondary btn-sm" id="csvBtn"><i class="bi bi-filetype-csv me-1"></i>Upload CSV</button>
-        <input type="file" id="csvFile" accept=".csv,.txt,.tsv" hidden>
-        <button class="btn btn-outline-secondary btn-sm" id="clearBtn">Kosongkan</button>
-      </div>
-      <textarea id="dataText" class="form-control" spellcheck="false" aria-label="Data penerima" placeholder="Nama,Asal&#10;Budi Santoso,SMA 1&#10;Siti Aminah,SMA 2"></textarea>
-      <div class="d-flex flex-wrap gap-1 mt-2" id="colChips"></div>
-      <div class="dtable border rounded mt-2" id="dtable"></div>
-    </div>
-  </div>
-
-  <div class="ed-center">
-    <div class="d-flex align-items-center gap-2 px-3 py-2 border-bottom small" style="background:var(--sk-panel)">
-      Pratinjau baris
-      <button class="btn btn-light border btn-sm py-0" id="prevRow" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>
-      <b id="rowLabel">-</b>
-      <button class="btn btn-light border btn-sm py-0" id="nextRow" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button>
-      <span class="flex-grow-1"></span><span id="sizeLabel" class="text-muted hide-sm me-2"></span>
-      <div class="btn-group btn-group-sm" role="group" aria-label="Zoom">
-        <button class="btn btn-light border py-0" id="zoomOut" title="Perkecil (Ctrl -)" aria-label="Perkecil"><i class="bi bi-zoom-out"></i></button>
-        <button class="btn btn-light border py-0 fw-semibold" id="zoomLabel" title="Klik untuk 100%" style="min-width:54px">100%</button>
-        <button class="btn btn-light border py-0" id="zoomIn" title="Perbesar (Ctrl +)" aria-label="Perbesar"><i class="bi bi-zoom-in"></i></button>
-      </div>
-      <button class="btn btn-light border btn-sm py-0" id="zoomFit" title="Pas layar (Ctrl 0)"><i class="bi bi-arrows-angle-contract me-1"></i><span class="hide-sm">Pas layar</span></button>
-    </div>
-    <div id="stageWrap"><div id="stage"><img id="bg" alt=""><div class="vguide" id="vguide"></div></div></div>
-  </div>
-</div>
-
-{{-- Modal Generate --}}
-<div class="modal fade" id="genModal" tabindex="-1" aria-labelledby="genTitle" aria-hidden="true" data-bs-backdrop="static">
-  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-    <div class="modal-header"><h2 class="modal-title fs-5" id="genTitle">Generate sertifikat</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Tutup" id="genClose"></button></div>
-    <div class="modal-body">
-      <label class="form-label small fw-semibold" for="gFormat">Format</label>
-      <select id="gFormat" class="form-select mb-3">
-        <option value="pdf">PDF, semua dalam satu file</option>
-        <option value="pdfzip">PDF, satu file per orang (ZIP)</option>
-        <option value="pngzip">PNG, satu gambar per orang (ZIP)</option>
-        <option value="jpgzip">JPG, satu gambar per orang (ZIP)</option>
-      </select>
-      <label class="form-label small fw-semibold" for="gName">Nama file</label>
-      <input id="gName" class="form-control">
-      <div class="form-text">Bisa pakai @{{NamaKolom}} dan @{{no}} (nomor urut).</div>
-      <div class="border rounded p-3 mt-3 small" id="gSum" style="background:var(--sk-panel)"></div>
-      <div class="progress mt-3 d-none" id="gProg" role="progressbar" aria-label="Progres generate"><div class="progress-bar progress-bar-striped progress-bar-animated" style="width:0"></div></div>
-      <div class="small text-muted mt-2" id="gMsg" role="status"></div>
-    </div>
-    <div class="modal-footer"><button class="btn btn-primary w-100" id="gGo"><i class="bi bi-download me-1"></i>Generate &amp; Download</button></div>
-  </div></div>
 </div>
 @endsection
 
 @push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-{{--
-  Untuk tim Backend: kirim variabel ini dari controller, contoh:
-    return view('sertifikat.edit', [
-        'project' => [...],   // { name, width, height, image, fields, data }
-        'saveUrl' => route('sertifikat.update', $id),   // menerima PUT JSON dengan isi yang sama
-    ]);
-  Selama masih kosong, editor jalan dalam mode draf (tersimpan di browser).
---}}
 <script>
-window.MYSERTI_EDITOR = {
-  project: @json($project ?? null),
-  saveUrl: @json($saveUrl ?? null),
-  historyUrl: @json($historyUrl ?? null),
-  fontsUrl: null,
-  csrf: @json(csrf_token()),
+window.__ED__ = {
+    project: @json($project),
+    urls: @json($urls),
+    exportUrl: @json(route('sertifikat.export-data', $sertifikat)),
+    csrf: @json(csrf_token()),
 };
 </script>
-<script src="{{ asset('js/common.js') }}"></script>
-<script src="{{ asset('js/editor-laravel.js') }}"></script>
+@verbatim
+<script>
+(function () {
+    const P = window.__ED__;
+    const $ = id => document.getElementById(id);
+    const FONTS = ['Poppins', 'Montserrat', 'Playfair Display', 'Lora', 'Cinzel', 'Pinyon Script', 'Dancing Script', 'Arial', 'Times New Roman'];
+    const stage = $('stage'), box = $('stageBox'), guide = $('vguide');
+
+    const S = {
+        w: P.project.width,
+        h: P.project.height,
+        bg: P.project.background,
+        bgData: null,
+        fields: P.project.fields || [],
+        rows: (P.project.rows || []).map(normRow),
+        sel: null,
+        zoom: 1,
+        fit: true,
+        prev: 0,
+        dirty: false,
+    };
+
+    /* ---------- util ---------- */
+    function normRow(r) {
+        return (r && !Array.isArray(r) && typeof r === 'object') ? Object.assign({}, r) : {};
+    }
+
+    const uid = () => 'f_' + Math.random().toString(36).slice(2, 10);
+    const byId = id => S.fields.find(f => f.id === id);
+    const cur = () => byId(S.sel);
+    const node = id => stage.querySelector('.fld[data-id="' + id + '"]');
+    const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[\s_\-.]/g, '');
+    const isData = f => f.type === 'text' && !f.static;
+
+    function dataLabels() {
+        const out = [];
+        S.fields.forEach(f => {
+            const l = (f.label || '').trim();
+            if (isData(f) && l && !out.includes(l)) out.push(l);
+        });
+        return out;
+    }
+
+    function getVal(row, label) {
+        if (!row) return '';
+        if (row[label] != null) return String(row[label]);
+        const n = norm(label);
+        for (const k in row) if (norm(k) === n) return String(row[k] == null ? '' : row[k]);
+        return '';
+    }
+
+    const curRow = () => S.rows[S.prev] || null;
+    const textOf = f => f.static ? (f.text || '') : (getVal(curRow(), f.label) || '[' + f.label + ']');
+    const qrOf = f => (getVal(curRow(), xkey(f)) || f.qrText || '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, k) => getVal(curRow(), k.trim()) || k.trim());
+
+    const readDataUrl = file => new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = rej;
+        r.readAsDataURL(file);
+    });
+
+    const loadImg = url => new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = rej;
+        i.src = url;
+    });
+
+    const extraFields = () => S.fields.filter(f => f.type === 'image' || f.type === 'qrcode');
+    const xkey = f => '@' + f.id;
+
+    function imgOf(f) {
+        const v = getVal(curRow(), xkey(f));
+        if (v.startsWith('data:image/')) return v;
+        if (v.startsWith('certificates/')) return P.project.storage + v;
+        return f.src || null; // cadangan: gambar dari tab Elemen
+    }
+
+    function setStatus(t, cls) {
+        const s = $('status');
+        s.textContent = t;
+        s.className = 'small text-nowrap hide-sm ' + (cls || 'text-muted');
+    }
+
+    function dirty() {
+        S.dirty = true;
+        setStatus('Belum disimpan', 'text-warning');
+    }
+
+    function errMsg(j, res) {
+        if (j && j.errors) {
+            const k = Object.keys(j.errors)[0];
+            if (k) return j.errors[k][0];
+        }
+        return (j && j.message) || ('Permintaan gagal (' + res.status + ')');
+    }
+
+    /* ---------- QR ---------- */
+    function qrSvg(text, color, bg) {
+        try {
+            const q = qrcode(0, 'M');
+            q.addData(text || ' ');
+            q.make();
+            const n = q.getModuleCount();
+            let d = '';
+            for (let r = 0; r < n; r++) {
+                for (let c = 0; c < n; c++) {
+                    if (q.isDark(r, c)) d += 'M' + c + ',' + r + 'h1v1h-1z';
+                }
+            }
+            const m = bg ? 2 : 0;
+            return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-m) + ' ' + (-m) + ' ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" preserveAspectRatio="none" shape-rendering="crispEdges">'
+                + (bg ? '<rect x="' + (-m) + '" y="' + (-m) + '" width="' + (n + 2 * m) + '" height="' + (n + 2 * m) + '" fill="#fff"/>' : '')
+                + '<path d="' + d + '" fill="' + color + '"/></svg>';
+        } catch (e) {
+            return '';
+        }
+    }
+
+    /* ---------- node di kanvas ---------- */
+    function place(n, f) {
+        n.style.left = f.x + 'px';
+        n.style.top = f.y + 'px';
+        n.style.width = f.w + 'px';
+        n.style.height = f.type === 'text' ? 'auto' : f.h + 'px';
+        n.style.opacity = f.opacity / 100;
+    }
+
+    function content(n, f) {
+        const inner = n.querySelector('.in');
+        if (f.type === 'text') {
+            inner.textContent = textOf(f) || '\u00a0';
+            Object.assign(inner.style, {
+                fontFamily: "'" + f.font + "', sans-serif",
+                fontSize: f.size + 'px',
+                color: f.color,
+                textAlign: f.align,
+                fontWeight: f.bold ? 700 : 400,
+                fontStyle: f.italic ? 'italic' : 'normal',
+            });
+        } else if (f.type === 'image') {
+            inner.innerHTML = '';
+            const src = imgOf(f);
+            if (src) {
+                const i = new Image();
+                i.src = src;
+                i.alt = '';
+                inner.appendChild(i);
+            } else {
+                inner.innerHTML = '<div class="ph">Gambar</div>';
+            }
+        } else {
+            inner.innerHTML = qrSvg(qrOf(f), f.qrColor, f.qrBg) || '<div class="ph">QR</div>';
+        }
+    }
+
+    function makeNode(f) {
+        const n = document.createElement('div');
+        n.className = 'fld t-' + f.type + (f.id === S.sel ? ' on' : '');
+        n.dataset.id = f.id;
+        n.innerHTML = '<div class="in"></div><span class="rh"></span>';
+        place(n, f);
+        content(n, f);
+        return n;
+    }
+
+    function refreshContent() {
+        S.fields.forEach(f => {
+            const n = node(f.id);
+            if (n) content(n, f);
+        });
+    }
+
+    /* ---------- zoom ---------- */
+    function fitZoom() {
+        const w = $('stageWrap');
+        return Math.max(0.1, Math.min((w.clientWidth - 48) / S.w, (w.clientHeight - 48) / S.h, 1.5));
+    }
+
+    function applyZoom() {
+        if (S.fit) S.zoom = fitZoom();
+        stage.style.transform = 'scale(' + S.zoom + ')';
+        box.style.width = (S.w * S.zoom) + 'px';
+        box.style.height = (S.h * S.zoom) + 'px';
+        $('zoomLabel').textContent = Math.round(S.zoom * 100) + '%';
+    }
+
+    /* ---------- render ---------- */
+    let imgTarget = null;
+
+    function extraCell(f, row, i, tb) {
+        const td = document.createElement('td'), k = xkey(f);
+        if (f.type === 'qrcode') {
+            const inp = document.createElement('input');
+            inp.className = 'form-control form-control-sm';
+            inp.value = getVal(row, k);
+            inp.placeholder = f.qrText || '';
+            inp.addEventListener('input', () => {
+                row[k] = inp.value;
+                dirty();
+                if (i === S.prev) refreshContent();
+            });
+            inp.addEventListener('focus', () => {
+                if (S.prev !== i) {
+                    S.prev = i;
+                    renderPrev();
+                    refreshContent();
+                    tb.querySelectorAll('tr').forEach((r, n) => r.classList.toggle('on', n === i));
+                }
+            });
+            td.appendChild(inp);
+        } else {
+            const has = getVal(row, k) !== '';
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'btn btn-sm btn-light border text-nowrap';
+            b.textContent = has ? '✔ Ganti' : 'Pilih (default)';
+            b.onclick = () => {
+                imgTarget = { row, key: k, idx: i };
+                $('rowImgFile').click();
+            };
+            td.className = 'px-1';
+            td.appendChild(b);
+            if (has) {
+                const x = document.createElement('button');
+                x.type = 'button';
+                x.className = 'btn btn-sm btn-link text-danger p-0 ms-1';
+                x.textContent = 'hapus';
+                x.onclick = () => {
+                    row[k] = '';
+                    dirty();
+                    renderData();
+                    refreshContent();
+                };
+                td.appendChild(x);
+            }
+        }
+        return td;
+    }
+
+    function render() {
+        // Ambil gambar dari state S.bg, ATAU ambil dari HTML inline style jika S.bg kosong
+        const bgUrl = S.bg || (stage.style.backgroundImage ? stage.style.backgroundImage.slice(5, -2) : null);
+
+        if (bgUrl && bgUrl !== 'none') {
+            stage.style.backgroundImage = "url('" + bgUrl + "')";
+            stage.style.backgroundSize = '100% 100%';
+            stage.style.backgroundRepeat = 'no-repeat';
+            // Simpan URL yang ditemukan ke S.bg agar saat ganti background baru, state-nya sinkron
+            if (!S.bg) S.bg = bgUrl;
+        } else {
+            stage.style.backgroundImage = 'none';
+        }
+
+        stage.style.width = S.w + 'px';
+        stage.style.height = S.h + 'px';
+
+        stage.querySelectorAll('.fld').forEach(n => n.remove());
+        S.fields.forEach(f => stage.appendChild(makeNode(f)));
+        $('sizeLabel').textContent = S.w + ' × ' + S.h + ' px';
+        applyZoom();
+        renderList();
+        renderProps();
+        renderData();
+        renderPrev();
+    }
+
+    function renderList() {
+        const el = $('flist');
+        el.innerHTML = '';
+        if (!S.fields.length) {
+            el.innerHTML = '<div class="small text-muted">Belum ada elemen. Tambahkan teks, gambar, atau QR di atas.</div>';
+            return;
+        }
+        const icons = { text: 'bi-fonts', image: 'bi-image', qrcode: 'bi-qr-code' };
+        S.fields.forEach(f => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'fi btn btn-outline-secondary btn-sm text-start d-flex align-items-center gap-2' + (f.id === S.sel ? ' active' : '');
+            b.innerHTML = '<i class="bi ' + icons[f.type] + '"></i><span class="text-truncate flex-grow-1"></span><small class="text-muted"></small>';
+            b.children[1].textContent = f.label;
+            b.children[2].textContent = f.type === 'text' && f.static ? 'tetap' : '';
+            b.onclick = () => select(f.id);
+            el.appendChild(b);
+        });
+    }
+
+    function select(id) {
+        S.sel = id;
+        stage.querySelectorAll('.fld').forEach(n => n.classList.toggle('on', n.dataset.id === id));
+        renderList();
+        renderProps();
+    }
+
+    function renderProps() {
+        const f = cur();
+        $('props').classList.toggle('d-none', !f);
+        if (!f) return;
+        $('boxText').classList.toggle('d-none', f.type !== 'text');
+        $('boxImg').classList.toggle('d-none', f.type !== 'image');
+        $('boxQr').classList.toggle('d-none', f.type !== 'qrcode');
+        $('pLabel').value = f.label;
+        syncGeo(f);
+        $('pOpacity').value = f.opacity;
+        $('pOpacityVal').textContent = f.opacity + '%';
+        if (f.type === 'text') {
+            $('pStatic').checked = !!f.static;
+            $('rowText').classList.toggle('d-none', !f.static);
+            $('pText').value = f.text || '';
+            $('pFont').value = f.font;
+            $('pSize').value = f.size;
+            $('pColor').value = f.color;
+            document.querySelectorAll('#pAlign button').forEach(b => b.classList.toggle('active', b.dataset.v === f.align));
+            $('pBold').classList.toggle('active', !!f.bold);
+            $('pItalic').classList.toggle('active', !!f.italic);
+        } else if (f.type === 'image') {
+            $('pImgPrev').src = f.src || '';
+        } else {
+            $('pQrText').value = f.qrText || '';
+            $('pQrColor').value = f.qrColor;
+            $('pQrBg').checked = !!f.qrBg;
+            const c = $('pQrChips');
+            c.innerHTML = '';
+            dataLabels().forEach(l => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'chip';
+                b.textContent = l;
+                b.onclick = () => {
+                    const t = $('pQrText');
+                    t.value += '{{' + l + '}}';
+                    t.dispatchEvent(new Event('input'));
+                };
+                c.appendChild(b);
+            });
+        }
+    }
+
+    function syncGeo(f) {
+        $('pX').value = Math.round(f.x);
+        $('pY').value = Math.round(f.y);
+        $('pW').value = Math.round(f.w);
+    }
+
+    /* ---------- panel properti ---------- */
+    FONTS.forEach(n => {
+        const o = document.createElement('option');
+        o.value = n;
+        o.textContent = n;
+        $('pFont').appendChild(o);
+    });
+
+    function edit(fn, full) {
+        const f = cur();
+        if (!f) return;
+        fn(f);
+        const n = node(f.id);
+        if (n) {
+            place(n, f);
+            content(n, f);
+        }
+        if (full) renderList();
+        dirty();
+    }
+
+    function renameKey(f, nw) {
+        const old = f.label;
+        const shared = S.fields.some(x => x !== f && isData(x) && x.label === old);
+        if (!shared && isData(f)) {
+            S.rows.forEach(r => {
+                if (old in r && old !== nw) {
+                    r[nw] = r[old];
+                    delete r[old];
+                }
+            });
+        }
+        f.label = nw;
+    }
+
+    $('pLabel').addEventListener('input', () => {
+        const v = $('pLabel').value;
+        if (!v.trim()) return;
+        edit(f => renameKey(f, v), true);
+        renderData();
+    });
+
+    $('pStatic').addEventListener('change', () => {
+        edit(f => { f.static = $('pStatic').checked; }, true);
+        $('rowText').classList.toggle('d-none', !$('pStatic').checked);
+        renderData();
+        renderProps();
+    });
+
+    $('pText').addEventListener('input', () => edit(f => { f.text = $('pText').value; }));
+    $('pFont').addEventListener('change', () => edit(f => { f.font = $('pFont').value; }));
+    $('pSize').addEventListener('input', () => edit(f => { f.size = Math.max(4, Math.min(2000, +$('pSize').value || 4)); }));
+    $('pColor').addEventListener('input', () => edit(f => { f.color = $('pColor').value; }));
+
+    document.querySelectorAll('#pAlign button').forEach(b => {
+        b.addEventListener('click', () => {
+            edit(f => { f.align = b.dataset.v; });
+            renderProps();
+        });
+    });
+
+    $('pBold').addEventListener('click', () => {
+        edit(f => { f.bold = !f.bold; });
+        renderProps();
+    });
+    $('pItalic').addEventListener('click', () => {
+        edit(f => { f.italic = !f.italic; });
+        renderProps();
+    });
+    $('pQrText').addEventListener('input', () => edit(f => { f.qrText = $('pQrText').value; }));
+    $('pQrColor').addEventListener('input', () => edit(f => { f.qrColor = $('pQrColor').value; }));
+    $('pQrBg').addEventListener('change', () => edit(f => { f.qrBg = $('pQrBg').checked; }));
+    $('pX').addEventListener('input', () => edit(f => { f.x = +$('pX').value || 0; }));
+    $('pY').addEventListener('input', () => edit(f => { f.y = +$('pY').value || 0; }));
+    $('pW').addEventListener('input', () => edit(f => {
+        f.w = Math.max(10, +$('pW').value || 10);
+        if (f.type === 'qrcode') f.h = f.w;
+    }));
+    $('pOpacity').addEventListener('input', () => {
+        edit(f => { f.opacity = +$('pOpacity').value; });
+        $('pOpacityVal').textContent = $('pOpacity').value + '%';
+    });
+
+    $('centerBtn').addEventListener('click', () => {
+        edit(f => {
+            f.x = Math.round((S.w - f.w) / 2);
+            if (f.type === 'text') f.align = 'center';
+        });
+        renderProps();
+    });
+
+    $('upBtn').addEventListener('click', () => {
+        const f = cur();
+        if (!f) return;
+        const i = S.fields.indexOf(f);
+        if (i < S.fields.length - 1) {
+            [S.fields[i], S.fields[i + 1]] = [S.fields[i + 1], S.fields[i]];
+            render();
+            dirty();
+        }
+    });
+
+    $('downBtn').addEventListener('click', () => {
+        const f = cur();
+        if (!f) return;
+        const i = S.fields.indexOf(f);
+        if (i > 0) {
+            [S.fields[i], S.fields[i - 1]] = [S.fields[i - 1], S.fields[i]];
+            render();
+            dirty();
+        }
+    });
+
+    $('dupBtn').addEventListener('click', () => {
+        const f = cur();
+        if (!f) return;
+        const c = JSON.parse(JSON.stringify(f));
+        c.id = uid();
+        c.x += 20;
+        c.y += 20;
+        S.fields.push(c);
+        S.sel = c.id;
+        render();
+        dirty();
+    });
+
+    function removeSel() {
+        const f = cur();
+        if (!f) return;
+        S.fields = S.fields.filter(x => x !== f);
+        S.sel = null;
+        render();
+        dirty();
+    }
+    $('delBtn').addEventListener('click', removeSel);
+
+    /* ---------- tambah elemen ---------- */
+    function newField(type) {
+        const base = {
+            id: uid(),
+            type,
+            label: '',
+            x: 40,
+            y: 40 + (S.fields.length % 10) * 50,
+            w: 300,
+            h: 40,
+            opacity: 100,
+        };
+        if (type === 'text') {
+            let n = dataLabels().length + 1;
+            while (S.fields.some(f => f.label === 'Label ' + n)) n++;
+            return Object.assign(base, {
+                label: 'Label ' + n,
+                text: '',
+                font: 'Poppins',
+                size: 28,
+                color: '#111111',
+                align: 'left',
+                bold: false,
+                italic: false,
+                static: false,
+            });
+        }
+        if (type === 'image') {
+            return Object.assign(base, { label: 'Gambar', w: 140, h: 140, src: null, path: null });
+        }
+        return Object.assign(base, {
+            label: 'QR code',
+            w: 140,
+            h: 140,
+            qrText: 'https://contoh.com/verifikasi?nama={{Nama}}',
+            qrColor: '#000000',
+            qrBg: true,
+        });
+    }
+
+    function addField(f) {
+        S.fields.push(f);
+        S.sel = f.id;
+        render();
+        dirty();
+        const l = $('pLabel');
+        l.focus();
+        l.select();
+    }
+
+    $('addTextBtn').addEventListener('click', () => addField(newField('text')));
+    $('addQrBtn').addEventListener('click', () => addField(newField('qrcode')));
+
+    let imgMode = 'add';
+    $('addImgBtn').addEventListener('click', () => {
+        imgMode = 'add';
+        $('imgFile').click();
+    });
+    $('pImgChange').addEventListener('click', () => {
+        imgMode = 'replace';
+        $('imgFile').click();
+    });
+    $('imgFile').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Gunakan PNG, JPG, atau WEBP.');
+        if (file.size > 2 * 1024 * 1024) return alert('Ukuran gambar maksimal 2 MB.');
+        const url = await readDataUrl(file);
+        const im = await loadImg(url);
+        if (imgMode === 'replace' && cur() && cur().type === 'image') {
+            edit(f => { f.src = url; });
+            renderProps();
+        } else {
+            const f = newField('image');
+            f.src = url;
+            f.w = 160;
+            f.h = Math.round(160 * im.naturalHeight / im.naturalWidth);
+            addField(f);
+        }
+    });
+
+    /* ---------- background ---------- */
+    $('bgBtn').addEventListener('click', () => $('bgFile').click());
+    $('bgFile').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Gunakan PNG, JPG, atau WEBP.');
+        if (file.size > 5 * 1024 * 1024) return alert('Ukuran background maksimal 5 MB.');
+        const url = await readDataUrl(file);
+        const im = await loadImg(url);
+        S.bg = url;
+        S.bgData = url;
+        S.w = im.naturalWidth;
+        S.h = im.naturalHeight;
+        render();
+        dirty();
+    });
+
+    /* ---------- drag & resize ---------- */
+    let drag = null;
+    stage.addEventListener('pointerdown', e => {
+        const n = e.target.closest('.fld');
+        if (!n) {
+            select(null);
+            return;
+        }
+        const f = byId(n.dataset.id);
+        if (!f) return;
+        if (S.sel !== f.id) select(f.id);
+        drag = {
+            id: f.id,
+            mode: e.target.closest('.rh') ? 'resize' : 'move',
+            sx: e.clientX,
+            sy: e.clientY,
+            ox: f.x,
+            oy: f.y,
+            ow: f.w,
+            oh: f.h,
+        };
+        n.setPointerCapture(e.pointerId);
+        e.preventDefault();
+    });
+
+    stage.addEventListener('pointermove', e => {
+        if (!drag) return;
+        const f = byId(drag.id), n = node(drag.id);
+        if (!f || !n) return;
+        const dx = (e.clientX - drag.sx) / S.zoom, dy = (e.clientY - drag.sy) / S.zoom;
+        if (drag.mode === 'move') {
+            f.x = Math.round(drag.ox + dx);
+            f.y = Math.round(drag.oy + dy);
+            const mid = f.x + f.w / 2, diff = mid - S.w / 2; // snap ke tengah horizontal
+            if (Math.abs(diff) < 6) {
+                f.x = Math.round(S.w / 2 - f.w / 2);
+                guide.style.left = (S.w / 2) + 'px';
+                guide.style.display = 'block';
+            } else {
+                guide.style.display = 'none';
+            }
+        } else {
+            f.w = Math.max(20, Math.round(drag.ow + dx));
+            if (f.type === 'qrcode') f.h = f.w;
+            else if (f.type === 'image') f.h = Math.max(20, Math.round(drag.oh + dy));
+        }
+        place(n, f);
+        syncGeo(f);
+        dirty();
+    });
+
+    const endDrag = () => {
+        drag = null;
+        guide.style.display = 'none';
+    };
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+
+    document.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+            e.preventDefault();
+            doSave();
+            return;
+        }
+        const tag = (e.target.tagName || '').toLowerCase();
+        if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable) return;
+        const f = cur();
+        if (!f) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+            e.preventDefault();
+            removeSel();
+        } else if (e.key.indexOf('Arrow') === 0) {
+            e.preventDefault();
+            const d = e.shiftKey ? 10 : 1;
+            if (e.key === 'ArrowLeft') f.x -= d;
+            if (e.key === 'ArrowRight') f.x += d;
+            if (e.key === 'ArrowUp') f.y -= d;
+            if (e.key === 'ArrowDown') f.y += d;
+            place(node(f.id), f);
+            syncGeo(f);
+            dirty();
+        }
+    });
+
+    /* ---------- zoom & pratinjau baris ---------- */
+    $('zoomIn').addEventListener('click', () => {
+        S.fit = false;
+        S.zoom = Math.min(3, S.zoom * 1.15);
+        applyZoom();
+    });
+    $('zoomOut').addEventListener('click', () => {
+        S.fit = false;
+        S.zoom = Math.max(0.1, S.zoom / 1.15);
+        applyZoom();
+    });
+    $('zoomLabel').addEventListener('click', () => {
+        S.fit = false;
+        S.zoom = 1;
+        applyZoom();
+    });
+    $('zoomFit').addEventListener('click', () => {
+        S.fit = true;
+        applyZoom();
+    });
+    new ResizeObserver(() => {
+        if (S.fit) applyZoom();
+    }).observe($('stageWrap'));
+
+    function renderPrev() {
+        $('rowLabel').textContent = S.rows.length ? 'Baris ' + (S.prev + 1) + ' / ' + S.rows.length : 'Contoh (belum ada data)';
+    }
+
+    function goRow(d) {
+        if (!S.rows.length) return;
+        S.prev = (S.prev + d + S.rows.length) % S.rows.length;
+        renderPrev();
+        refreshContent();
+        renderData();
+    }
+    $('prevRow').addEventListener('click', () => goRow(-1));
+    $('nextRow').addEventListener('click', () => goRow(1));
+
+    /* ---------- tab ---------- */
+    document.querySelectorAll('.ed-left [data-tab]').forEach(b => {
+        b.addEventListener('click', () => {
+            document.querySelectorAll('.ed-left [data-tab]').forEach(x => x.classList.toggle('active', x === b));
+            $('t-elem').classList.toggle('d-none', b.dataset.tab !== 'elem');
+            $('t-data').classList.toggle('d-none', b.dataset.tab !== 'data');
+            if (b.dataset.tab === 'data') renderData();
+        });
+    });
+
+    /* ---------- tab data ---------- */
+    const MAX_SHOW = 300;
+
+    function renderData() {
+        const labels = dataLabels(), t = $('dtable');
+        $('rowCount').textContent = S.rows.length || '';
+        t.innerHTML = '';
+        if (!labels.length) {
+            t.innerHTML = '<div class="p-3 small text-muted">Tambahkan elemen teks dulu. Setiap label elemen teks menjadi satu kolom.</div>';
+            return;
+        }
+
+        const tbl = document.createElement('table');
+        tbl.className = 'table table-sm table-bordered mb-0 align-middle';
+        const head = document.createElement('tr');
+        head.innerHTML = '<th>#</th>';
+        labels.forEach(l => {
+            const th = document.createElement('th');
+            th.textContent = l;
+            head.appendChild(th);
+        });
+        extraFields().forEach(f => {
+            const th = document.createElement('th');
+            th.textContent = f.label + (f.type === 'image' ? ' (gambar)' : ' (QR)');
+            head.appendChild(th);
+        });
+        head.appendChild(document.createElement('th'));
+        const thead = document.createElement('thead');
+        thead.appendChild(head);
+        tbl.appendChild(thead);
+
+        const tb = document.createElement('tbody');
+        S.rows.slice(0, MAX_SHOW).forEach((row, i) => {
+            const tr = document.createElement('tr');
+            if (i === S.prev) tr.className = 'on';
+            const n = document.createElement('td');
+            n.className = 'n';
+            n.textContent = i + 1;
+            n.onclick = () => {
+                S.prev = i;
+                renderPrev();
+                refreshContent();
+                renderData();
+            };
+            tr.appendChild(n);
+            labels.forEach(l => {
+                const td = document.createElement('td'), inp = document.createElement('input');
+                inp.className = 'form-control form-control-sm';
+                inp.value = getVal(row, l);
+                inp.addEventListener('input', () => {
+                    row[l] = inp.value;
+                    dirty();
+                    if (i === S.prev) refreshContent();
+                });
+                inp.addEventListener('focus', () => {
+                    if (S.prev !== i) {
+                        S.prev = i;
+                        renderPrev();
+                        refreshContent();
+                        tb.querySelectorAll('tr').forEach((r, k) => r.classList.toggle('on', k === i));
+                    }
+                });
+                td.appendChild(inp);
+                tr.appendChild(td);
+            });
+            extraFields().forEach(f => tr.appendChild(extraCell(f, row, i, tb)));
+            const del = document.createElement('td');
+            del.className = 'n';
+            del.innerHTML = '<i class="bi bi-x-lg"></i>';
+            del.onclick = () => {
+                S.rows.splice(i, 1);
+                S.prev = Math.min(S.prev, Math.max(0, S.rows.length - 1));
+                renderData();
+                renderPrev();
+                refreshContent();
+                dirty();
+            };
+            tr.appendChild(del);
+            tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        t.appendChild(tbl);
+        if (S.rows.length > MAX_SHOW) {
+            const m = document.createElement('div');
+            m.className = 'p-2 small text-muted';
+            m.textContent = 'Menampilkan ' + MAX_SHOW + ' dari ' + S.rows.length + ' baris. Semua baris tetap ikut tersimpan.';
+            t.appendChild(m);
+        }
+    }
+
+    $('addRowBtn').addEventListener('click', () => {
+        S.rows.push({});
+        S.prev = S.rows.length - 1;
+        renderData();
+        renderPrev();
+        refreshContent();
+        dirty();
+    });
+
+    $('clearBtn').addEventListener('click', () => {
+        if (!S.rows.length || !confirm('Kosongkan semua data penerima?')) return;
+        S.rows = [];
+        S.prev = 0;
+        renderData();
+        renderPrev();
+        refreshContent();
+        dirty();
+    });
+
+    /* ---------- import ---------- */
+    function showImport(j) {
+        const m = $('importMsg');
+        m.innerHTML = '';
+        const d = document.createElement('div');
+        d.className = 'alert ' + (j.success ? 'alert-success' : 'alert-danger') + ' py-2 small';
+        const p = document.createElement('div');
+        p.textContent = j.message;
+        d.appendChild(p);
+        if (j.ignored && j.ignored.length) {
+            const i = document.createElement('div');
+            i.textContent = 'Kolom diabaikan: ' + j.ignored.join(', ');
+            d.appendChild(i);
+        }
+        (j.errors || []).slice(0, 5).forEach(t => {
+            const x = document.createElement('div');
+            x.textContent = t;
+            d.appendChild(x);
+        });
+        m.appendChild(d);
+    }
+
+    $('importBtn').addEventListener('click', () => $('csvFile').click());
+    $('csvFile').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (S.dirty && !(await doSave())) return; // label harus sudah tersimpan agar cocok dengan header CSV
+        setStatus('Mengimpor…');
+        try {
+            const fd = new FormData();
+            fd.append('file', file);
+            const res = await fetch(P.urls.import, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': P.csrf },
+                body: fd,
+            });
+            const j = await res.json().catch(() => ({}));
+            if (!res.ok || !j.success) throw new Error(errMsg(j, res));
+            j.rows.forEach(r => S.rows.push(normRow(r)));
+            renderData();
+            renderPrev();
+            refreshContent();
+            dirty();
+            showImport(j);
+        } catch (err) {
+            showImport({ success: false, message: err.message });
+            setStatus('Import gagal', 'text-danger');
+        }
+    });
+
+    $('rowImgFile').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file || !imgTarget) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Gunakan PNG, JPG, atau WEBP.');
+        if (file.size > 2 * 1024 * 1024) return alert('Ukuran gambar maksimal 2 MB.');
+        imgTarget.row[imgTarget.key] = await readDataUrl(file);
+        S.prev = imgTarget.idx;
+        dirty();
+        renderData();
+        renderPrev();
+        refreshContent();
+    });
+
+    $('tplBtn').addEventListener('click', async () => {
+        if (S.dirty && !(await doSave())) return;
+        window.location.href = P.urls.template;
+    });
+
+    /* ---------- simpan ---------- */
+    $('pname').addEventListener('input', dirty);
+
+    async function doSave() {
+        const btn = $('saveBtn');
+        btn.disabled = true;
+        setStatus('Menyimpan…');
+        try {
+            const body = {
+                Judul: $('pname').value.trim() || 'Tanpa judul',
+                fields: S.fields.map(f => {
+                    const o = Object.assign({}, f);
+                    if (!(o.src && o.src.indexOf('data:') === 0)) delete o.src;
+                    return o;
+                }),
+                rows: S.rows,
+            };
+            if (S.bgData) body.background = S.bgData;
+            const res = await fetch(P.urls.update, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': P.csrf,
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                body: JSON.stringify(body),
+            });
+            const j = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(errMsg(j, res));
+            S.fields = j.fields;
+            if (!byId(S.sel)) S.sel = null;
+            if (j.background) S.bg = j.background;
+            S.bgData = null;
+            S.dirty = false;
+            setStatus('Tersimpan ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), 'text-success');
+            if (j.rowFiles) Object.keys(j.rowFiles).forEach(n => Object.assign(S.rows[n] || {}, j.rowFiles[n]));
+            render();
+            return true;
+        } catch (err) {
+            setStatus('Gagal menyimpan', 'text-danger');
+            alert(err.message);
+            return false;
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    $('saveBtn').addEventListener('click', doSave);
+    window.addEventListener('beforeunload', e => {
+        if (S.dirty) {
+            e.preventDefault();
+            e.returnValue = '';
+        }
+    });
+
+    render();
+    setStatus('Siap');
+})();
+
+/* ---------- EKSPOR ---------- */
+const expBtn = document.getElementById('exportBtn');
+const expModal = new bootstrap.Modal(document.getElementById('exportModal'));
+const expList = document.getElementById('expList');
+const expAll = document.getElementById('expAll');
+const expSearch = document.getElementById('expSearch');
+const expGo = document.getElementById('expGo');
+let expRows = [];
+let expProject = null;
+
+expBtn.addEventListener('click', async () => {
+    try {
+        const res = await fetch(window.__ED__.exportUrl, {
+            headers: { 'Accept': 'application/json' },
+        });
+        const j = await res.json();
+        if (!j.success) throw new Error(j.message || 'Gagal memuat data.');
+        expRows = j.rows;
+        expProject = j.project;
+        renderExportList(expRows);
+        expModal.show();
+    } catch (e) {
+        alert('Gagal memuat data: ' + e.message);
+    }
+});
+
+function renderExportList(data) {
+    expList.innerHTML = '';
+    data.forEach(r => {
+        const div = document.createElement('div');
+        div.className = 'form-check border-bottom pb-1 mb-1';
+        div.innerHTML = `
+            <input class="form-check-input exp-item" type="checkbox" value="${r.id}" id="exp_${r.id}" checked>
+            <label class="form-check-label" for="exp_${r.id}">
+                <b>${r.NamaPenerima}</b> <span class="text-muted small">(${r.NomorSertifikat})</span>
+            </label>
+        `;
+        expList.appendChild(div);
+    });
+}
+
+expSearch.addEventListener('input', () => {
+    const q = expSearch.value.toLowerCase();
+    renderExportList(expRows.filter(r => r.NamaPenerima.toLowerCase().includes(q)));
+});
+
+expAll.addEventListener('change', () => {
+    document.querySelectorAll('.exp-item').forEach(cb => cb.checked = expAll.checked);
+});
+
+// --- HELPER: Render Teks ke Canvas (Meniru CSS) ---
+function drawTextToCanvas(ctx, f, txt) {
+    if (!txt || !txt.trim()) return;
+
+    ctx.font = `${f.bold ? 'bold ' : ''}${f.italic ? 'italic ' : ''}${f.size}px '${f.font}', sans-serif`;
+    ctx.fillStyle = f.color;
+    ctx.textBaseline = 'top';
+
+    // Perataan X
+    let startX = f.x;
+    if (f.align === 'center') {
+        ctx.textAlign = 'center';
+        startX = f.x + (f.w / 2);
+    } else if (f.align === 'right') {
+        ctx.textAlign = 'right';
+        startX = f.x + f.w;
+    } else {
+        ctx.textAlign = 'left';
+    }
+
+    // Word Wrap & Line Height
+    const words = txt.split(' ');
+    let line = '';
+    let lineY = f.y;
+    const lineHeight = f.size * 1.2; // Sama dengan line-height: 1.2 di CSS
+
+    for (let n = 0; n < words.length; n++) {
+        const testLine = line + words[n] + ' ';
+        const metrics = ctx.measureText(testLine);
+
+        // Jika lebar melebihi kotak, pindah baris
+        if (metrics.width > f.w && n > 0) {
+            ctx.fillText(line.trim(), startX, lineY);
+            line = words[n] + ' ';
+            lineY += lineHeight;
+        } else {
+            line = testLine;
+        }
+    }
+    ctx.fillText(line.trim(), startX, lineY);
+}
+
+expGo.addEventListener('click', async () => {
+    const selectedIds = Array.from(document.querySelectorAll('.exp-item:checked')).map(cb => cb.value);
+    if (!selectedIds.length) return alert('Pilih minimal satu penerima.');
+
+    const format = document.getElementById('expFormat').value;
+    const selectedRows = expRows.filter(r => selectedIds.includes(String(r.id)));
+    const progress = document.getElementById('expProgress');
+    const progressBar = progress.querySelector('.progress-bar');
+    const status = document.getElementById('expStatus');
+
+    progress.classList.remove('d-none');
+    expGo.disabled = true;
+    status.textContent = 'Memuat background...';
+
+    const zip = new JSZip();
+    let bgImg = null;
+    if (expProject.background) {
+        try {
+            bgImg = await loadImage(expProject.background);
+        } catch (e) {
+            alert('Gagal memuat background: ' + e.message);
+            progress.classList.add('d-none');
+            expGo.disabled = false;
+            return;
+        }
+    }
+
+    for (let i = 0; i < selectedRows.length; i++) {
+        const row = selectedRows[i];
+        const canvas = document.createElement('canvas');
+        canvas.width = expProject.width;
+        canvas.height = expProject.height;
+        const ctx = canvas.getContext('2d');
+
+        // 1. Gambar Background
+        if (bgImg) ctx.drawImage(bgImg, 0, 0, expProject.width, expProject.height);
+
+        // 2. Gambar Semua Elemen
+        for (const f of expProject.fields) {
+            const val = row.Elemen[f.label] || '';
+            const key = '@' + f.id;
+            const xval = row.Elemen[key] || '';
+
+            ctx.save();
+            ctx.globalAlpha = (f.opacity || 100) / 100;
+
+            // --- TEKS ---
+            if (f.type === 'text') {
+                const txt = f.static ? (f.text || '') : val;
+                drawTextToCanvas(ctx, f, txt);
+            }
+            // --- QR CODE ---
+            else if (f.type === 'qrcode') {
+                const qrText = xval || (f.qrText || '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, k) => row.Elemen[k.trim()] || k.trim());
+
+                if (qrText && qrText.trim()) {
+                    try {
+                        const q = qrcode(0, 'M');
+                        q.addData(qrText);
+                        q.make();
+                        const n = q.getModuleCount();
+                        const cell = f.w / n;
+
+                        if (f.qrBg) {
+                            ctx.fillStyle = '#fff';
+                            ctx.fillRect(f.x, f.y, f.w, f.h);
+                        }
+                        ctx.fillStyle = f.qrColor || '#000';
+                        for (let r = 0; r < n; r++) {
+                            for (let c = 0; c < n; c++) {
+                                if (q.isDark(r, c)) ctx.fillRect(f.x + c * cell, f.y + r * cell, cell, cell);
+                            }
+                        }
+                    } catch (err) {
+                        console.warn('QR gagal render:', err.message);
+                    }
+                }
+            }
+            // --- GAMBAR ---
+            else if (f.type === 'image') {
+                const srcPath = xval || f.src;
+                if (srcPath) {
+                    let src = srcPath;
+                    if (!src.startsWith('data:') && !src.startsWith('http')) {
+                        src = P.project.storage + src;
+                    }
+                    try {
+                        const img = await loadImage(src);
+                        ctx.drawImage(img, f.x, f.y, f.w, f.h);
+                    } catch (e) {
+                        console.warn('Gambar gagal, skip:', src, e.message);
+                        // Jika gagal, gambar kotak merah (opsional)
+                        ctx.strokeStyle = '#ef4444';
+                        ctx.lineWidth = 2;
+                        ctx.strokeRect(f.x, f.y, f.w, f.h);
+                    }
+                }
+            }
+            ctx.restore();
+        }
+
+        // 3. Simpan ke ZIP
+        const filename = `${sanitize(row.NamaPenerima)}_${sanitize(row.NomorSertifikat)}`;
+        if (format === 'pdf') {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: expProject.width > expProject.height ? 'landscape' : 'portrait',
+                unit: 'px',
+                format: [expProject.width, expProject.height],
+            });
+            pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, expProject.width, expProject.height);
+            zip.file(filename + '.pdf', pdf.output('blob'));
+        } else {
+            const blob = await new Promise(res => canvas.toBlob(res, format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95));
+            zip.file(filename + '.' + format, blob);
+        }
+
+        // 4. Update Progress
+        progressBar.style.width = Math.round(((i + 1) / selectedRows.length) * 100) + '%';
+        status.textContent = `Memproses ${i + 1} dari ${selectedRows.length}...`;
+    }
+
+    // 5. Download ZIP
+    status.textContent = 'Membuat file ZIP...';
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Sertifikat_${sanitize(expProject.name)}_${format}.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    progress.classList.add('d-none');
+    expGo.disabled = false;
+    expModal.hide();
+});
+
+function sanitize(str) {
+    return (str || '').replace(/[^a-z0-9]/gi, '_').replace(/_+/g, '_');
+}
+
+const imgCache = {}; // Cache gambar
+
+function loadImage(url) {
+    return new Promise((res, rej) => {
+        if (!url) return rej(new Error('URL kosong'));
+
+        // Kalau sudah ada di cache, langsung kembalikan
+        if (imgCache[url]) return res(imgCache[url]);
+
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+
+        const timer = setTimeout(() => {
+            rej(new Error('Timeout: ' + url));
+        }, 5000);
+
+        img.onload = () => {
+            clearTimeout(timer);
+            imgCache[url] = img;
+            res(img);
+        };
+        img.onerror = () => {
+            clearTimeout(timer);
+            rej(new Error('404: ' + url));
+        };
+        img.src = url;
+    });
+}
+</script>
+@endverbatim
 @endpush
