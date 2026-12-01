@@ -3,7 +3,7 @@
 @section('breadcrumb', 'Sertifikat / Editor')
 
 @push('styles')
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,400;0,700;1,400;1,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,400;0,700;1,400;1,700&family=Great+Vibes&family=Alex+Brush&family=Sacramento&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Raleway:wght@400;700&family=Oswald:wght@400;700&family=Roboto:ital,wght@0,400;0,700;1,400&family=Open+Sans:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;700&family=Quicksand:wght@400;700&family=Rubik:ital,wght@0,400;0,700;1,400&display=swap">
 <style>
 .main-content {
     padding: 0 !important;
@@ -239,6 +239,73 @@
     display: block;
 }
 
+#pFont option[value="Poppins"] {
+    font-family: 'Poppins', sans-serif;
+}
+#pFont option[value="Montserrat"] {
+    font-family: 'Montserrat', sans-serif;
+}
+#pFont option[value="Playfair Display"] {
+    font-family: 'Playfair Display', serif;
+}
+#pFont option[value="Lora"] {
+    font-family: 'Lora', serif;
+}
+#pFont option[value="Cinzel"] {
+    font-family: 'Cinzel', serif;
+}
+#pFont option[value="Pinyon Script"] {
+    font-family: 'Pinyon Script', cursive;
+}
+#pFont option[value="Dancing Script"] {
+    font-family: 'Dancing Script', cursive;
+}
+#pFont option[value="Arial"] {
+    font-family: 'Arial', sans-serif;
+}
+#pFont option[value="Times New Roman"] {
+    font-family: 'Times New Roman', serif;
+}
+#pFont option[value="Great Vibes"] {
+    font-family: 'Great Vibes', cursive;
+}
+#pFont option[value="Alex Brush"] {
+    font-family: 'Alex Brush', cursive;
+}
+#pFont option[value="Sacramento"] {
+    font-family: 'Sacramento', cursive;
+}
+#pFont option[value="Cormorant Garamond"] {
+    font-family: 'Cormorant Garamond', serif;
+}
+#pFont option[value="Merriweather"] {
+    font-family: 'Merriweather', serif;
+}
+#pFont option[value="Raleway"] {
+    font-family: 'Raleway', sans-serif;
+}
+#pFont option[value="Oswald"] {
+    font-family: 'Oswald', sans-serif;
+}
+#pFont option[value="Roboto"] {
+    font-family: 'Roboto', sans-serif;
+}
+#pFont option[value="Open Sans"] {
+    font-family: 'Open Sans', sans-serif;
+}
+#pFont option[value="Inter"] {
+    font-family: 'Inter', sans-serif;
+}
+#pFont option[value="Quicksand"] {
+    font-family: 'Quicksand', sans-serif;
+}
+#pFont option[value="Rubik"] {
+    font-family: 'Rubik', sans-serif;
+}
+#pFont option {
+    font-size: 16px;
+    padding: 5px;
+}
 .vguide {
     position: absolute;
     top: 0;
@@ -450,6 +517,7 @@
             {{-- ============ TAB DATA ============ --}}
             <div class="ed-pane d-none" id="t-data">
                 <p class="form-text mt-0">Satu baris = satu sertifikat. Kolom mengikuti label elemen teks. Header CSV harus sama dengan label.</p>
+                <p class="form-text mt-0"><strong>Tata cara: </strong>Download template &rarr; Edit dan masukkan data sesuai label elemen &rarr; Save as sebagai format CSV &rarr; Upload file CSV</p>
                 <div class="d-flex flex-wrap gap-2 mb-2">
                     <button type="button" class="btn btn-outline-success btn-sm" id="importBtn">
                         <i class="bi bi-filetype-csv me-1"></i>Import CSV
@@ -457,7 +525,7 @@
                     <input type="file" id="csvFile" accept=".csv,.txt" hidden>
                     <input type="file" id="rowImgFile" accept="image/png,image/jpeg,image/webp" hidden>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="tplBtn">
-                        <i class="bi bi-download me-1"></i>Template CSV
+                        <i class="bi bi-download me-1"></i>Template Excel
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="addRowBtn">
                         <i class="bi bi-plus-lg me-1"></i>Baris
@@ -562,8 +630,30 @@ window.__ED__ = {
 (function () {
     const P = window.__ED__;
     const $ = id => document.getElementById(id);
-    const FONTS = ['Poppins', 'Montserrat', 'Playfair Display', 'Lora', 'Cinzel', 'Pinyon Script', 'Dancing Script', 'Arial', 'Times New Roman'];
+    const FONTS = [
+        // Sans-Serif (Modern & Bersih)
+        'Poppins', 'Montserrat', 'Raleway', 'Inter', 'Roboto', 'Open Sans', 'Quicksand', 'Rubik', 'Arial',
+        // Serif (Formal & Elegan)
+        'Playfair Display', 'Lora', 'Cinzel', 'Cormorant Garamond', 'Merriweather', 'Times New Roman',
+        // Script / Handwriting (Cocok untuk Nama/Tanda Tangan)
+        'Pinyon Script', 'Dancing Script', 'Great Vibes', 'Alex Brush', 'Sacramento',
+        // Display (Tegas / Judul)
+        'Oswald'
+    ];
     const stage = $('stage'), box = $('stageBox'), guide = $('vguide');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const cariNama = urlParams.get('cari_nama');
+    let startIndex = 0;
+    
+    if (cariNama) {
+        // Cari index array yang namanya cocok
+        const foundIdx = P.project.rows.findIndex(r => {
+            const label = Object.keys(r).find(k => k.toLowerCase().includes('nama')) || 'Nama'; // Cari key yg ada 'nama'
+            return r[label] === cariNama;
+        });
+        if (foundIdx !== -1) startIndex = foundIdx;
+    }
 
     const S = {
         w: P.project.width,
@@ -575,7 +665,7 @@ window.__ED__ = {
         sel: null,
         zoom: 1,
         fit: true,
-        prev: 0,
+         prev: startIndex,
         dirty: false,
     };
 
@@ -1038,7 +1128,7 @@ window.__ED__ = {
     }
     $('delBtn').addEventListener('click', removeSel);
 
-    /* ---------- tambah elemen ---------- */
+    /* ---------- tambah elemen poppins ---------- */
     function newField(type) {
         const base = {
             id: uid(),

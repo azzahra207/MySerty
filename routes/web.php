@@ -27,13 +27,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('sertifikat/{sertifikat}/import', [SertifikatController::class, 'import'])->name('sertifikat.import');
     Route::get('sertifikat/{sertifikat}/template-import', [SertifikatController::class, 'templateImport'])->name('sertifikat.template-import');
     Route::resource('sertifikat', SertifikatController::class)->except('show');
+    Route::get('sertifikat/penerima', [SertifikatController::class, 'penerima'])->name('sertifikat.penerima');
     
     Route::get('/sertifikat/{sertifikat}/export-data', [App\Http\Controllers\EksporController::class, 'exportData'])->name('sertifikat.export-data');
-    
     });
 
 Route::view('/sertifikat/generate', 'sertifikat.generate');
-Route::view('/sertifikat/penerima', 'sertifikat.penerima');
 Route::view('/users', 'users.index');
 Route::view('/pengaturan', 'pengaturan.index');
 

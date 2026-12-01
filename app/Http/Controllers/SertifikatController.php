@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Storage;
 use ZipArchive;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Response;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 /**
  * Route::resource('sertifikat', SertifikatController::class)->except('show');
@@ -35,16 +38,56 @@ class SertifikatController extends Controller
     public function index(Request $request)
     {
         $orgIds = $this->orgIds();
-
-        $certificates = Certificates::with('organization')
-            ->whereIn('id_Organisasi', $orgIds)
-            ->when($request->filled('id_Organisasi'), fn ($q) => $q->where('id_Organisasi', $request->id_Organisasi))
+        $search = $request->input('search');
+        $certificates = Certificates::with('organization')->whereIn('id_Organisasi', $orgIds)->when($request->filled('id_Organisasi'), fn ($q) => $q->where('id_Organisasi', $request->id_Organisasi))
             ->latest('updated_at')
-            ->get();
+            ->when($search, function ($query, $search) {
+                return $query->where('Judul', 'like', '%' . $search . '%');
+            })
+            ->paginate(20)
+            ->withQueryString();
 
         $organizations = Organization::whereIn('id', $orgIds)->get();
 
-        return view('sertifikat.template', compact('certificates', 'organizations'));
+        return view('sertifikat.template', compact('certificates', 'organizations','search'));
+        }
+    
+        public function penerima(Request $request) {
+        $orgIds = $this->orgIds();
+        $search = $request->input('search');
+        
+        // Ambil data untuk dropdown
+        $myOrganizations = Organization::whereIn('id', $orgIds)->get();
+        $myTemplates = Certificates::whereIn('id_Organisasi', $orgIds)->get();
+        $templateIds = $myTemplates->pluck('id');
+    
+        $penerima = DetailsCertificate::with('certificate')
+            ->whereIn('id_Sertifikat', $templateIds)
+            // Filter berdasarkan Template
+            ->when($request->filled('id_Sertifikat'), fn ($q) => $q->where('id_Sertifikat', $request->id_Sertifikat))
+            // Filter berdasarkan Organisasi (mencari lewat relasi certificate)
+            ->when($request->filled('id_Organisasi'), function ($q) use ($request) {
+                return $q->whereHas('certificate', function ($sub) use ($request) {
+                    $sub->where('id_Organisasi', $request->id_Organisasi);
+                });
+            })
+            // Filter Pencarian
+            ->when($search, function ($query, $search) {
+                return $query->where(function ($q) use ($search) {
+                    $q->where('NamaPenerima', 'like', "%{$search}%")
+                      ->orWhere('NomorSertifikat', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('NamaPenerima')
+            ->paginate(50)
+            ->withQueryString();
+    
+        return view('sertifikat.penerima', [
+            'details'         => $penerima,
+            'search'          => $search,
+            'myOrganizations' => $myOrganizations,
+            'myTemplates'     => $myTemplates,    
+        ]);
     }
 
     // GET /sertifikat/create  (form tambah ada di modal halaman index)

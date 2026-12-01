@@ -3,8 +3,14 @@
 @section('breadcrumb', 'Sertifikat / Template')
 
 @section('content')
-{{-- Dikirim dari SertifikatController@index: $certificates, $organizations --}}
+<style>
+    .img-bg-template {
+        height: 200px;
+        object-fit: cover;
+        object-position: top;
 
+    }
+</style>
 <div class="d-flex flex-wrap gap-2 justify-content-between mb-3">
     {{-- Filter organisasi (GET), dibaca controller lewat ?id_Organisasi= --}}
     <form method="GET" action="{{ route('sertifikat.index') }}">
@@ -15,6 +21,15 @@
             @endforeach
         </select>
     </form>
+    <form action="{{ route('sertifikat.index') }}" method="GET" class="d-flex align-items-center gap-2">
+        <input type="text" name="search" class="form-control form-control-sm" placeholder="Cari judul template..." value="{{ $search }}">
+        <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Cari</button>
+        @if($search)
+            <a href="{{ route('sertifikat.index') }}" class="btn btn-sm btn-outline-secondary" title="Reset Pencarian">
+                Reset
+            </a>
+        @endif
+    </form>
     <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalForm">+ Tambah Template</button>
 </div>
 
@@ -23,7 +38,7 @@
     <div class="col-md-4 col-sm-6">
         <div class="card p-2">
             <img src="{{ $c->Background ? asset('storage/' . $c->Background) : 'https://via.placeholder.com/400x280?text=Template' }}"
-                 class="img-fluid mb-2" alt="{{ $c->Judul }}">
+                 class="img-fluid img-bg-template mb-2" alt="{{ $c->Judul }}">
             <h6>
                 {{ $c->Judul }}
                 @if($c->is_Premium)

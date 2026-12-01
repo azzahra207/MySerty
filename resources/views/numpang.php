@@ -1,957 +1,433 @@
-@extends('layouts.app')
-@section('page-title', 'Editor Sertifikat')
-@section('breadcrumb', 'Sertifikat / Editor')
+<?php
 
-@push('styles')
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Dancing+Script:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=Cinzel:wght@400;700&family=Montserrat:ital,wght@0,400;0,700;1,400;1,700&family=Poppins:ital,wght@0,400;0,700;1,400;1,700&display=swap">
-<style>
-/* Halaman editor: penuh, tanpa padding bawaan layout */
-.main-content { padding: 0 !important; max-width: none !important; margin: 0 !important; }
-.ed { --ed-line: #e2e8f0; --ed-primary: #2c7a4d; --ed-sel: #e8f5ee;
-      display: flex; flex-direction: column; background: #fff; font-size: 14px;
-      height: calc(100vh - var(--topbar-height)); height: calc(100dvh - var(--topbar-height)); }
-.ed-bar { height: 52px; flex: none; display: flex; align-items: center; gap: 8px; padding: 0 14px; border-bottom: 1px solid var(--ed-line); }
-#pname { border-color: transparent; font-weight: 600; max-width: 320px; }
-#pname:hover, #pname:focus { border-color: var(--ed-line); }
-.ed-body { flex: 1; display: flex; min-height: 0; }
-.ed-left { width: 340px; flex: none; border-right: 1px solid var(--ed-line); display: flex; flex-direction: column; min-height: 0; }
-.ed-left .nav-link { border: 0; border-bottom: 2px solid transparent; border-radius: 0; font-weight: 600; color: #64748b; }
-.ed-left .nav-link.active { color: var(--ed-primary); border-bottom-color: var(--ed-primary); background: none; }
-.ed-pane { flex: 1; overflow: auto; padding: 14px; }
-.fi { min-width: 0; }
-.fi.active { border-color: var(--ed-primary) !important; background: var(--ed-sel) !important; color: #1e2a3e !important; }
-.chip { border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155; border-radius: 99px; padding: 1px 9px; font-size: 12px; cursor: pointer; }
-.dtable { max-height: 340px; overflow: auto; }
-.dtable th { position: sticky; top: 0; background: #f8fafc; white-space: nowrap; }
-.dtable td { padding: 0; }
-.dtable td.n { padding: 2px 6px; color: #94a3b8; cursor: pointer; width: 34px; }
-.dtable input { border: 0; border-radius: 0; min-width: 120px; background: transparent; }
-.dtable tr.on td { background: var(--ed-sel); }
-.ed-center { flex: 1; display: flex; flex-direction: column; min-width: 0; background: #e9edf2; }
-.ed-tool { display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-bottom: 1px solid var(--ed-line); background: #f8fafc; font-size: 13px; }
-#stageWrap { flex: 1; overflow: auto; display: flex; padding: 24px; }
-#stageBox { margin: auto; flex: none; position: relative; }
-#stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-shadow: 0 6px 30px #0002; user-select: none; touch-action: none; }
-.fld { position: absolute; cursor: move; white-space: pre; line-height: 1.2; outline: 1px dashed transparent; }
-.fld:hover { outline-color: #86c5a0; }
-.fld.on { outline: 2px dashed var(--ed-primary); }
-.fld .in { 
-    width: 100%; 
-    background-color: rgba(255, 255, 255, 0.6);
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6); 
-    border-radius: 2px;
-}  
-.fld.t-image .in, .fld.t-qrcode .in { height: 100%; }
-.fld img, .fld svg { width: 100%; height: 100%; display: block; pointer-events: none; }
-.fld .ph { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: #f1f5f9; color: #94a3b8; font: 12px sans-serif; border: 1px dashed #cbd5e1; }
-.fld .rh { display: none; position: absolute; right: -7px; bottom: -7px; width: 14px; height: 14px; background: var(--ed-primary); border: 2px solid #fff; border-radius: 3px; cursor: nwse-resize; }
-.fld.on .rh { display: block; }
-.vguide { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed #ef4444; pointer-events: none; display: none; }
-.add-btn { font-size: 12px; padding: 8px 4px; }
-@media (max-width: 860px) {
-  .ed-body { flex-direction: column-reverse; }
-  .ed-left { width: 100%; height: 45%; border-right: 0; border-top: 1px solid var(--ed-line); }
-  #pname { max-width: 140px; }
-  .hide-sm { display: none !important; }
-  #stageWrap { padding: 12px; }
-}
-</style>
-@endpush
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AjuanCutiKampusController;
+use App\Http\Controllers\AjuanCutiSemesterController;
+use App\Http\Controllers\AjuanExtendController;
+use App\Http\Controllers\AjuanMandiriController;
+use App\Http\Controllers\AjuanUrgentController;
+use App\Http\Controllers\AjuanTanggalKembaliController;
+use App\Http\Controllers\DashboardMahasiswaController;
+use App\Http\Controllers\DashboardPengasuhController;
+use App\Http\Controllers\DashboardAdminController;
+use App\Http\Controllers\DashboardSuperAdminController;
+use App\Http\Controllers\DashboardPengelolaController;
+use App\Http\Controllers\DashboardFrontdeskController;
+use App\Http\Controllers\DashboardOccupancyController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProvinceController;
+use App\Http\Controllers\CityController;
+use App\Http\Controllers\CampusController;
+use App\Http\Controllers\DistrictController;
+use App\Http\Controllers\FrontdeskController;
+use App\Http\Controllers\JurusanController;
+use App\Http\Controllers\PengasuhController;
+use App\Http\Controllers\PengelolaController;
+use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\VillageController;
+use App\Http\Controllers\MahasiswaController;
+use App\Http\Controllers\PengasuhMahasiswaController;
+use Illuminate\Support\Facades\Route;
 
-@section('content')
-<div class="ed">
-  <div class="ed-bar">
-    <a class="btn btn-light border btn-sm" href="{{ $urls['index'] }}" title="Kembali" aria-label="Kembali"><i class="bi bi-arrow-left"></i></a>
-    <input id="pname" class="form-control form-control-sm" aria-label="Judul sertifikat" value="{{ $project['name'] }}">
-    <span id="status" class="small text-muted text-nowrap hide-sm"></span>
-    <span class="flex-grow-1"></span>
-    <button type="button" class="btn btn-light border btn-sm" id="bgBtn"><i class="bi bi-image me-1"></i><span class="hide-sm">Ganti background</span></button>
-    <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp" hidden>
-    <button type="button" class="btn btn-success btn-sm" id="saveBtn"><i class="fas fa-save"></i> Simpan</button>
-    <button type="button" class="btn btn-primary btn-sm" id="exportBtn"><i class="bi bi-download me-1"></i>Ekspor</button>
-  </div>
-{{-- <img style="width: 100px" src="{{ asset('storage/' . $sertifikat->Background) }}" alt="Background pas layar"> --}}
-  <div class="ed-body">
-    <div class="ed-left">
-      <ul class="nav nav-fill border-bottom">
-        <li class="nav-item"><button type="button" class="nav-link active" data-tab="elem">Elemen</button></li>
-        <li class="nav-item"><button type="button" class="nav-link" data-tab="data">Data <span id="rowCount" class="badge text-bg-light border"></span></button></li>
-      </ul>
+Route::put('/ajuan/{type}/{id}/tanggal-kembali', [AjuanTanggalKembaliController::class, 'update'])
+    ->middleware(['auth', 'role:pengasuh'])
+    ->name('ajuan.tanggal-kembali.update');
 
-      {{-- ============ TAB ELEMEN ============ --}}
-      <div class="ed-pane" id="t-elem">
-        <div class="small fw-semibold mb-2">Tambah elemen</div>
-        <div class="row g-2">
-          <div class="col-4"><button type="button" class="btn btn-success w-100 add-btn" id="addTextBtn"><i class="bi bi-fonts d-block fs-5"></i>Teks</button></div>
-          <div class="col-4"><button type="button" class="btn btn-outline-success w-100 add-btn" id="addImgBtn"><i class="bi bi-image d-block fs-5"></i>Gambar</button></div>
-          <div class="col-4"><button type="button" class="btn btn-outline-success w-100 add-btn" id="addQrBtn"><i class="bi bi-qr-code d-block fs-5"></i>QR code</button></div>
-        </div>
-        <input type="file" id="imgFile" accept="image/png,image/jpeg,image/webp" hidden>
-        <div class="form-text">Setiap <b>label</b> elemen teks menjadi satu kolom di tab Data.</div>
-
-        <div class="d-grid gap-2 my-3" id="flist"></div>
-
-        <div id="props" class="d-none border-top pt-3">
-          <label class="form-label small fw-semibold mb-1" for="pLabel">Label (nama kolom data)</label>
-          <input id="pLabel" class="form-control form-control-sm">
-
-          {{-- teks --}}
-          <div id="boxText" class="mt-2">
-            <div class="form-check">
-              <input class="form-check-input" type="checkbox" id="pStatic">
-              <label class="form-check-label small" for="pStatic">Teks tetap (tidak diambil dari data)</label>
-            </div>
-            <div id="rowText" class="mt-1 d-none">
-              <textarea id="pText" rows="2" class="form-control form-control-sm" aria-label="Isi teks tetap"></textarea>
-            </div>
-            <label class="form-label small fw-semibold mb-1 mt-2" for="pFont">Font</label>
-            <select id="pFont" class="form-select form-select-sm"></select>
-            <div class="row g-2 mt-1">
-              <div class="col"><label class="form-label small fw-semibold mb-1" for="pSize">Ukuran (px)</label><input id="pSize" type="number" min="4" max="2000" class="form-control form-control-sm"></div>
-              <div class="col"><label class="form-label small fw-semibold mb-1" for="pColor">Warna</label><input id="pColor" type="color" class="form-control form-control-sm form-control-color w-100"></div>
-            </div>
-            <div class="row g-2 mt-1">
-              <div class="col">
-                <div class="small fw-semibold mb-1">Rata</div>
-                <div class="btn-group btn-group-sm w-100" id="pAlign">
-                  <button type="button" class="btn btn-outline-secondary" data-v="left" title="Kiri"><i class="bi bi-text-left"></i></button>
-                  <button type="button" class="btn btn-outline-secondary" data-v="center" title="Tengah"><i class="bi bi-text-center"></i></button>
-                  <button type="button" class="btn btn-outline-secondary" data-v="right" title="Kanan"><i class="bi bi-text-right"></i></button>
-                </div>
-              </div>
-              <div class="col">
-                <div class="small fw-semibold mb-1">Gaya</div>
-                <div class="btn-group btn-group-sm w-100">
-                  <button type="button" class="btn btn-outline-secondary" id="pBold" title="Tebal"><i class="bi bi-type-bold"></i></button>
-                  <button type="button" class="btn btn-outline-secondary" id="pItalic" title="Miring"><i class="bi bi-type-italic"></i></button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {{-- gambar --}}
-          <div id="boxImg" class="mt-2">
-            <div class="d-flex align-items-center gap-2">
-              <img id="pImgPrev" alt="Pratinjau" class="border rounded bg-light" style="width:64px;height:64px;object-fit:contain">
-              <button type="button" class="btn btn-outline-secondary btn-sm" id="pImgChange"><i class="bi bi-arrow-repeat me-1"></i>Ganti gambar</button>
-            </div>
-          </div>
-
-          {{-- QR --}}
-          <div id="boxQr" class="mt-2">
-            <label class="form-label small fw-semibold mb-1" for="pQrText">Isi QR code</label>
-            <textarea id="pQrText" rows="2" class="form-control form-control-sm"></textarea>
-            <div class="form-text">Pakai <b>&#123;&#123;Label&#125;&#125;</b> agar berbeda tiap penerima. Klik label:</div>
-            <div class="d-flex flex-wrap gap-1 mt-1" id="pQrChips"></div>
-            <div class="row g-2 mt-1">
-              <div class="col"><label class="form-label small fw-semibold mb-1" for="pQrColor">Warna</label><input id="pQrColor" type="color" class="form-control form-control-sm form-control-color w-100"></div>
-              <div class="col d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="pQrBg"><label class="form-check-label small" for="pQrBg">Latar putih</label></div></div>
-            </div>
-          </div>
-
-          {{-- umum --}}
-          <div class="row g-2 mt-1">
-            <div class="col"><label class="form-label small fw-semibold mb-1" for="pX">X</label><input id="pX" type="number" class="form-control form-control-sm"></div>
-            <div class="col"><label class="form-label small fw-semibold mb-1" for="pY">Y</label><input id="pY" type="number" class="form-control form-control-sm"></div>
-            <div class="col"><label class="form-label small fw-semibold mb-1" for="pW">Lebar</label><input id="pW" type="number" min="10" class="form-control form-control-sm"></div>
-          </div>
-          <label class="form-label small fw-semibold mb-1 mt-2" for="pOpacity">Transparansi: <span id="pOpacityVal"></span></label>
-          <input id="pOpacity" type="range" min="10" max="100" class="form-range">
-          <div class="d-flex flex-wrap gap-2 mt-2">
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="centerBtn"><i class="bi bi-arrows-collapse-vertical me-1"></i>Ke tengah</button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="upBtn" title="Ke depan"><i class="bi bi-layer-forward"></i></button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="downBtn" title="Ke belakang"><i class="bi bi-layer-backward"></i></button>
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="dupBtn"><i class="bi bi-copy me-1"></i>Duplikat</button>
-            <button type="button" class="btn btn-outline-danger btn-sm" id="delBtn"><i class="bi bi-trash me-1"></i>Hapus</button>
-          </div>
-        </div>
-      </div>
-
-      {{-- ============ TAB DATA ============ --}}
-      <div class="ed-pane d-none" id="t-data">
-        <p class="form-text mt-0">Satu baris = satu sertifikat. Kolom mengikuti label elemen teks. Header CSV harus sama dengan label.</p>
-        <div class="d-flex flex-wrap gap-2 mb-2">
-          <button type="button" class="btn btn-outline-success btn-sm" id="importBtn"><i class="bi bi-filetype-csv me-1"></i>Import CSV</button>
-          <input type="file" id="csvFile" accept=".csv,.txt" hidden>
-          <input type="file" id="rowImgFile" accept="image/png,image/jpeg,image/webp" hidden>
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="tplBtn"><i class="bi bi-download me-1"></i>Template CSV</button>
-          <button type="button" class="btn btn-outline-secondary btn-sm" id="addRowBtn"><i class="bi bi-plus-lg me-1"></i>Baris</button>
-          <button type="button" class="btn btn-outline-danger btn-sm" id="clearBtn">Kosongkan</button>
-        </div>
-        <div id="importMsg"></div>
-        <div class="dtable border rounded" id="dtable"></div>
-      </div>
-    </div>
-
-    <div class="ed-center">
-      <div class="ed-tool">
-        Pratinjau
-        <button type="button" class="btn btn-light border btn-sm py-0" id="prevRow" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>
-        <b id="rowLabel">-</b>
-        <button type="button" class="btn btn-light border btn-sm py-0" id="nextRow" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button>
-        <span class="flex-grow-1"></span>
-        <span id="sizeLabel" class="text-muted hide-sm me-2"></span>
-        <div class="btn-group btn-group-sm">
-          <button type="button" class="btn btn-light border py-0" id="zoomOut" aria-label="Perkecil"><i class="bi bi-zoom-out"></i></button>
-          <button type="button" class="btn btn-light border py-0 fw-semibold" id="zoomLabel" style="min-width:54px" title="Klik untuk 100%">100%</button>
-          <button type="button" class="btn btn-light border py-0" id="zoomIn" aria-label="Perbesar"><i class="bi bi-zoom-in"></i></button>
-        </div>
-        <button type="button" class="btn btn-light border btn-sm py-0" id="zoomFit"><i class="bi bi-arrows-angle-contract me-1"></i><span class="hide-sm">Pas layar</span></button>
-      </div>
-      <div id="stageWrap">
-        <div id="stageBox">
-            <div id="stage" style="background-image: url('{{ asset('storage/' . $sertifikat->Background) }}'); background-size: 100% 100%; background-repeat: no-repeat;">
-    <div class="vguide" id="vguide"></div>
-</div></div>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- Modal Ekspor -->
-<div class="modal fade" id="exportModal" tabindex="-1" aria-hidden="true">
-  <div class="modal-dialog modal-lg">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Ekspor Sertifikat</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-      </div>
-      <div class="modal-body">
-        <div class="row mb-3">
-          <div class="col-md-4">
-            <label class="form-label fw-semibold">Format</label>
-            <select id="expFormat" class="form-select">
-              <option value="png">PNG (Zip)</option>
-              <option value="jpg">JPG (Zip)</option>
-              <option value="pdf">PDF (Zip)</option>
-            </select>
-          </div>
-          <div class="col-md-8">
-            <label class="form-label fw-semibold">Cari Penerima</label>
-            <input type="text" id="expSearch" class="form-control" placeholder="Ketik nama penerima...">
-          </div>
-        </div>
-        <div class="border rounded p-2" style="max-height: 300px; overflow-y: auto;">
-          <div class="form-check mb-2">
-            <input class="form-check-input" type="checkbox" id="expAll" checked>
-            <label class="form-check-label fw-bold" for="expAll">Pilih Semua</label>
-          </div>
-          <div id="expList"></div>
-        </div>
-        <div class="progress mt-3 d-none" id="expProgress">
-          <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
-        </div>
-        <div class="small text-muted mt-2" id="expStatus"></div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
-        <button type="button" class="btn btn-primary" id="expGo">Mulai Download</button>
-      </div>
-    </div>
-  </div>
-</div>
-@endsection
-
-@push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script>
-window.__ED__ = {
-  project: @json($project),
-  urls: @json($urls),
-  exportUrl: @json(route('sertifikat.export-data', $sertifikat)),
-  csrf: @json(csrf_token()),
-};
-</script>
-@verbatim
-<script>
-(function () {
-  const P = window.__ED__;
-  const $ = id => document.getElementById(id);
-  const FONTS = ['Poppins', 'Montserrat', 'Playfair Display', 'Lora', 'Cinzel', 'Pinyon Script', 'Dancing Script', 'Arial', 'Times New Roman'];
-  const stage = $('stage'), box = $('stageBox'), guide = $('vguide');
-
-  const S = {
-    w: P.project.width, h: P.project.height, bg: P.project.background, bgData: null,
-    fields: P.project.fields || [], rows: (P.project.rows || []).map(normRow),
-    sel: null, zoom: 1, fit: true, prev: 0, dirty: false,
-  };
-
-  /* ---------- util ---------- */
-  function normRow(r) { return (r && !Array.isArray(r) && typeof r === 'object') ? Object.assign({}, r) : {}; }
-  const uid = () => 'f_' + Math.random().toString(36).slice(2, 10);
-  const byId = id => S.fields.find(f => f.id === id);
-  const cur = () => byId(S.sel);
-  const node = id => stage.querySelector('.fld[data-id="' + id + '"]');
-  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[\s_\-.]/g, '');
-  const isData = f => f.type === 'text' && !f.static;
-
-  function dataLabels() {
-    const out = [];
-    S.fields.forEach(f => { const l = (f.label || '').trim(); if (isData(f) && l && !out.includes(l)) out.push(l); });
-    return out;
-  }
-  function getVal(row, label) {
-    if (!row) return '';
-    if (row[label] != null) return String(row[label]);
-    const n = norm(label);
-    for (const k in row) if (norm(k) === n) return String(row[k] == null ? '' : row[k]);
-    return '';
-  }
-    const curRow = () => S.rows[S.prev] || null;
-    const textOf = f => f.static ? (f.text || '') : (getVal(curRow(), f.label) || '[' + f.label + ']');
-    const qrOf = f => (getVal(curRow(), xkey(f)) || f.qrText || '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, k) => getVal(curRow(), k.trim()) || k.trim());    const readDataUrl = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
-    const loadImg = url => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const extraFields = () => S.fields.filter(f => f.type === 'image' || f.type === 'qrcode');
-    const xkey = f => '@' + f.id;
-    function imgOf(f) {
-      const v = getVal(curRow(), xkey(f));
-      if (v.startsWith('data:image/')) return v;
-      if (v.startsWith('certificates/')) return P.project.storage + v;
-      return f.src || null;                       // cadangan: gambar dari tab Elemen
-    }
-  function setStatus(t, cls) { const s = $('status'); s.textContent = t; s.className = 'small text-nowrap hide-sm ' + (cls || 'text-muted'); }
-  function dirty() { S.dirty = true; setStatus('Belum disimpan', 'text-warning'); }
-  function errMsg(j, res) {
-    if (j && j.errors) { const k = Object.keys(j.errors)[0]; if (k) return j.errors[k][0]; }
-    return (j && j.message) || ('Permintaan gagal (' + res.status + ')');
-  }
-
-  /* ---------- QR ---------- */
-  function qrSvg(text, color, bg) {
-    try {
-      const q = qrcode(0, 'M'); q.addData(text || ' '); q.make();
-      const n = q.getModuleCount(); let d = '';
-      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += 'M' + c + ',' + r + 'h1v1h-1z';
-      const m = bg ? 2 : 0;
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + (-m) + ' ' + (-m) + ' ' + (n + 2 * m) + ' ' + (n + 2 * m) + '" preserveAspectRatio="none" shape-rendering="crispEdges">'
-        + (bg ? '<rect x="' + (-m) + '" y="' + (-m) + '" width="' + (n + 2 * m) + '" height="' + (n + 2 * m) + '" fill="#fff"/>' : '')
-        + '<path d="' + d + '" fill="' + color + '"/></svg>';
-    } catch (e) { return ''; }
-  }
-
-  /* ---------- node di kanvas ---------- */
-  function place(n, f) {
-    n.style.left = f.x + 'px'; n.style.top = f.y + 'px'; n.style.width = f.w + 'px';
-    n.style.height = f.type === 'text' ? 'auto' : f.h + 'px';
-    n.style.opacity = f.opacity / 100;
-  }
-  function content(n, f) {
-    const inner = n.querySelector('.in');
-    if (f.type === 'text') {
-      inner.textContent = textOf(f) || '\u00a0';
-      Object.assign(inner.style, {
-        fontFamily: "'" + f.font + "', sans-serif", fontSize: f.size + 'px', color: f.color,
-        textAlign: f.align, fontWeight: f.bold ? 700 : 400, fontStyle: f.italic ? 'italic' : 'normal',
-      });
-    } else if (f.type === 'image') {
-      inner.innerHTML = '';
-      const src = imgOf(f);
-      if (src) { const i = new Image(); i.src = src; i.alt = ''; inner.appendChild(i); }
-      else inner.innerHTML = '<div class="ph">Gambar</div>';
-    } else {
-      inner.innerHTML = qrSvg(qrOf(f), f.qrColor, f.qrBg) || '<div class="ph">QR</div>';
-    }
-  }
-  function makeNode(f) {
-    const n = document.createElement('div');
-    n.className = 'fld t-' + f.type + (f.id === S.sel ? ' on' : '');
-    n.dataset.id = f.id;
-    n.innerHTML = '<div class="in"></div><span class="rh"></span>';
-    place(n, f); content(n, f);
-    return n;
-  }
-  function refreshContent() { S.fields.forEach(f => { const n = node(f.id); if (n) content(n, f); }); }
-
-  /* ---------- zoom dosave ---------- */
-  function fitZoom() {
-    const w = $('stageWrap');
-    return Math.max(0.1, Math.min((w.clientWidth - 48) / S.w, (w.clientHeight - 48) / S.h, 1.5));
-  }
-  function applyZoom() {
-    if (S.fit) S.zoom = fitZoom();
-    stage.style.transform = 'scale(' + S.zoom + ')';
-    box.style.width = (S.w * S.zoom) + 'px'; box.style.height = (S.h * S.zoom) + 'px';
-    $('zoomLabel').textContent = Math.round(S.zoom * 100) + '%';
-  }
-
-  /* ---------- render ---------- */
-  let imgTarget = null;
-function extraCell(f, row, i, tb) {
-  const td = document.createElement('td'), k = xkey(f);
-  if (f.type === 'qrcode') {
-    const inp = document.createElement('input');
-    inp.className = 'form-control form-control-sm'; inp.value = getVal(row, k); inp.placeholder = f.qrText || '';
-    inp.addEventListener('input', () => { row[k] = inp.value; dirty(); if (i === S.prev) refreshContent(); });
-    inp.addEventListener('focus', () => { if (S.prev !== i) { S.prev = i; renderPrev(); refreshContent(); tb.querySelectorAll('tr').forEach((r, n) => r.classList.toggle('on', n === i)); } });
-    td.appendChild(inp);
-  } else {
-    const has = getVal(row, k) !== '';
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn btn-sm btn-light border text-nowrap';
-    b.textContent = has ? '✔ Ganti' : 'Pilih (default)';
-    b.onclick = () => { imgTarget = { row, key: k, idx: i }; $('rowImgFile').click(); };
-    td.className = 'px-1'; td.appendChild(b);
-    if (has) {
-      const x = document.createElement('button');
-      x.type = 'button'; x.className = 'btn btn-sm btn-link text-danger p-0 ms-1'; x.textContent = 'hapus';
-      x.onclick = () => { row[k] = ''; dirty(); renderData(); refreshContent(); };
-      td.appendChild(x);
-    }
-  }
-  return td;
-}
-
-  function render() {
-    // Ambil gambar dari state S.bg, ATAU ambil dari HTML inline style jika S.bg kosong
-    const bgUrl = S.bg || (stage.style.backgroundImage ? stage.style.backgroundImage.slice(5, -2) : null);
-
-    if (bgUrl && bgUrl !== 'none') {
-        stage.style.backgroundImage = "url('" + bgUrl + "')";
-        stage.style.backgroundSize = '100% 100%';
-        stage.style.backgroundRepeat = 'no-repeat';
-        // Simpan URL yang ditemukan ke S.bg agar saat ganti background baru, state-nya sinkron
-        if (!S.bg) S.bg = bgUrl; 
-    } else {
-        stage.style.backgroundImage = 'none';
+Route::get('/', function () {
+    if (!auth()->check()) {
+        return redirect()->route('login');
     }
 
-    stage.style.width = S.w + 'px'; 
-    stage.style.height = S.h + 'px';
-    
-    // if (S.bg) { bgImg.src = S.bg; bgImg.style.display = 'block'; } else { bgImg.removeAttribute('src'); bgImg.style.display = 'none'; }
-    stage.querySelectorAll('.fld').forEach(n => n.remove());
-    S.fields.forEach(f => stage.appendChild(makeNode(f)));
-    $('sizeLabel').textContent = S.w + ' × ' + S.h + ' px';
-    applyZoom(); renderList(); renderProps(); renderData(); renderPrev();
-  }
-
-  function renderList() {
-    const el = $('flist'); el.innerHTML = '';
-    if (!S.fields.length) { el.innerHTML = '<div class="small text-muted">Belum ada elemen. Tambahkan teks, gambar, atau QR di atas.</div>'; return; }
-    const icons = { text: 'bi-fonts', image: 'bi-image', qrcode: 'bi-qr-code' };
-    S.fields.forEach(f => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'fi btn btn-outline-secondary btn-sm text-start d-flex align-items-center gap-2' + (f.id === S.sel ? ' active' : '');
-      b.innerHTML = '<i class="bi ' + icons[f.type] + '"></i><span class="text-truncate flex-grow-1"></span><small class="text-muted"></small>';
-      b.children[1].textContent = f.label;
-      b.children[2].textContent = f.type === 'text' && f.static ? 'tetap' : '';
-      b.onclick = () => select(f.id);
-      el.appendChild(b);
-    });
-  }
-
-  function select(id) {
-    S.sel = id;
-    stage.querySelectorAll('.fld').forEach(n => n.classList.toggle('on', n.dataset.id === id));
-    renderList(); renderProps();
-  }
-
-  function renderProps() {
-    const f = cur();
-    $('props').classList.toggle('d-none', !f);
-    if (!f) return;
-    $('boxText').classList.toggle('d-none', f.type !== 'text');
-    $('boxImg').classList.toggle('d-none', f.type !== 'image');
-    $('boxQr').classList.toggle('d-none', f.type !== 'qrcode');
-    $('pLabel').value = f.label;
-    syncGeo(f);
-    $('pOpacity').value = f.opacity; $('pOpacityVal').textContent = f.opacity + '%';
-    if (f.type === 'text') {
-      $('pStatic').checked = !!f.static;
-      $('rowText').classList.toggle('d-none', !f.static);
-      $('pText').value = f.text || '';
-      $('pFont').value = f.font; $('pSize').value = f.size; $('pColor').value = f.color;
-      document.querySelectorAll('#pAlign button').forEach(b => b.classList.toggle('active', b.dataset.v === f.align));
-      $('pBold').classList.toggle('active', !!f.bold); $('pItalic').classList.toggle('active', !!f.italic);
-    } else if (f.type === 'image') {
-      $('pImgPrev').src = f.src || '';
-    } else {
-      $('pQrText').value = f.qrText || ''; $('pQrColor').value = f.qrColor; $('pQrBg').checked = !!f.qrBg;
-      const c = $('pQrChips'); c.innerHTML = '';
-      dataLabels().forEach(l => {
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = l;
-        b.onclick = () => { const t = $('pQrText'); t.value += '{{' + l + '}}'; t.dispatchEvent(new Event('input')); };
-        c.appendChild(b);
-      });
+    $role = auth()->user()->role ?? null;
+    if ($role === 'superadmin') {
+        return redirect()->route('dashboard.superadmin');
     }
-  }
-  function syncGeo(f) { $('pX').value = Math.round(f.x); $('pY').value = Math.round(f.y); $('pW').value = Math.round(f.w); }
 
-  /* ---------- panel properti ---------- */
-  FONTS.forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n; $('pFont').appendChild(o); });
-
-  function edit(fn, full) {
-    const f = cur(); if (!f) return;
-    fn(f);
-    const n = node(f.id); if (n) { place(n, f); content(n, f); }
-    if (full) renderList();
-    dirty();
-  }
-  function renameKey(f, nw) {
-    const old = f.label;
-    const shared = S.fields.some(x => x !== f && isData(x) && x.label === old);
-    if (!shared && isData(f)) S.rows.forEach(r => { if (old in r && old !== nw) { r[nw] = r[old]; delete r[old]; } });
-    f.label = nw;
-  }
-
-  $('pLabel').addEventListener('input', () => {
-    const v = $('pLabel').value; if (!v.trim()) return;
-    edit(f => renameKey(f, v), true); renderData();
-  });
-  $('pStatic').addEventListener('change', () => {
-    edit(f => { f.static = $('pStatic').checked; }, true);
-    $('rowText').classList.toggle('d-none', !$('pStatic').checked); renderData(); renderProps();
-  });
-  $('pText').addEventListener('input', () => edit(f => { f.text = $('pText').value; }));
-  $('pFont').addEventListener('change', () => edit(f => { f.font = $('pFont').value; }));
-  $('pSize').addEventListener('input', () => edit(f => { f.size = Math.max(4, Math.min(2000, +$('pSize').value || 4)); }));
-  $('pColor').addEventListener('input', () => edit(f => { f.color = $('pColor').value; }));
-  document.querySelectorAll('#pAlign button').forEach(b => b.addEventListener('click', () => { edit(f => { f.align = b.dataset.v; }); renderProps(); }));
-  $('pBold').addEventListener('click', () => { edit(f => { f.bold = !f.bold; }); renderProps(); });
-  $('pItalic').addEventListener('click', () => { edit(f => { f.italic = !f.italic; }); renderProps(); });
-  $('pQrText').addEventListener('input', () => edit(f => { f.qrText = $('pQrText').value; }));
-  $('pQrColor').addEventListener('input', () => edit(f => { f.qrColor = $('pQrColor').value; }));
-  $('pQrBg').addEventListener('change', () => edit(f => { f.qrBg = $('pQrBg').checked; }));
-  $('pX').addEventListener('input', () => edit(f => { f.x = +$('pX').value || 0; }));
-  $('pY').addEventListener('input', () => edit(f => { f.y = +$('pY').value || 0; }));
-  $('pW').addEventListener('input', () => edit(f => { f.w = Math.max(10, +$('pW').value || 10); if (f.type === 'qrcode') f.h = f.w; }));
-  $('pOpacity').addEventListener('input', () => { edit(f => { f.opacity = +$('pOpacity').value; }); $('pOpacityVal').textContent = $('pOpacity').value + '%'; });
-
-  $('centerBtn').addEventListener('click', () => {
-    edit(f => { f.x = Math.round((S.w - f.w) / 2); if (f.type === 'text') f.align = 'center'; }); renderProps();
-  });
-  $('upBtn').addEventListener('click', () => {
-    const f = cur(); if (!f) return; const i = S.fields.indexOf(f);
-    if (i < S.fields.length - 1) { [S.fields[i], S.fields[i + 1]] = [S.fields[i + 1], S.fields[i]]; render(); dirty(); }
-  });
-  $('downBtn').addEventListener('click', () => {
-    const f = cur(); if (!f) return; const i = S.fields.indexOf(f);
-    if (i > 0) { [S.fields[i], S.fields[i - 1]] = [S.fields[i - 1], S.fields[i]]; render(); dirty(); }
-  });
-  $('dupBtn').addEventListener('click', () => {
-    const f = cur(); if (!f) return;
-    const c = JSON.parse(JSON.stringify(f)); c.id = uid(); c.x += 20; c.y += 20;
-    S.fields.push(c); S.sel = c.id; render(); dirty();
-  });
-  function removeSel() {
-    const f = cur(); if (!f) return;
-    S.fields = S.fields.filter(x => x !== f); S.sel = null; render(); dirty();
-  }
-  $('delBtn').addEventListener('click', removeSel);
-
-  /* ---------- tambah elemen ---------- */
-  function newField(type) {
-    const base = { id: uid(), type, label: '', x: 40, y: 40 + (S.fields.length % 10) * 50, w: 300, h: 40, opacity: 100 };
-    if (type === 'text') {
-      let n = dataLabels().length + 1; while (S.fields.some(f => f.label === 'Label ' + n)) n++;
-      return Object.assign(base, { label: 'Label ' + n, text: '', font: 'Poppins', size: 28, color: '#111111', align: 'left', bold: false, italic: false, static: false });
+    if ($role === 'admin') {
+        return redirect()->route('dashboard.admin');
     }
-    if (type === 'image') return Object.assign(base, { label: 'Gambar', w: 140, h: 140, src: null, path: null });
-    return Object.assign(base, { label: 'QR code', w: 140, h: 140, qrText: 'https://contoh.com/verifikasi?nama={{Nama}}', qrColor: '#000000', qrBg: true });
-  }
-  function addField(f) {
-    S.fields.push(f); S.sel = f.id; render(); dirty();
-    const l = $('pLabel'); l.focus(); l.select();
-  }
-  $('addTextBtn').addEventListener('click', () => addField(newField('text')));
-  $('addQrBtn').addEventListener('click', () => addField(newField('qrcode')));
 
-  let imgMode = 'add';
-  $('addImgBtn').addEventListener('click', () => { imgMode = 'add'; $('imgFile').click(); });
-  $('pImgChange').addEventListener('click', () => { imgMode = 'replace'; $('imgFile').click(); });
-  $('imgFile').addEventListener('change', async e => {
-    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Gunakan PNG, JPG, atau WEBP.');
-    if (file.size > 2 * 1024 * 1024) return alert('Ukuran gambar maksimal 2 MB.');
-    const url = await readDataUrl(file); const im = await loadImg(url);
-    if (imgMode === 'replace' && cur() && cur().type === 'image') {
-      edit(f => { f.src = url; }); renderProps();
-    } else {
-      const f = newField('image'); f.src = url; f.w = 160; f.h = Math.round(160 * im.naturalHeight / im.naturalWidth);
-      addField(f);
+    if ($role === 'mahasiswa') {
+        return redirect()->route('dashboard.mahasiswa');
     }
-  });
 
-  /* ---------- background ---------- */
-  $('bgBtn').addEventListener('click', () => $('bgFile').click());
-  $('bgFile').addEventListener('change', async e => {
-    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-    if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Gunakan PNG, JPG, atau WEBP.');
-    if (file.size > 5 * 1024 * 1024) return alert('Ukuran background maksimal 5 MB.');
-    const url = await readDataUrl(file); const im = await loadImg(url);
-    S.bg = url; S.bgData = url; S.w = im.naturalWidth; S.h = im.naturalHeight;
-    render(); dirty();
-  });
-
-  /* ---------- drag & resize ---------- */
-  let drag = null;
-  stage.addEventListener('pointerdown', e => {
-    const n = e.target.closest('.fld');
-    if (!n) { select(null); return; }
-    const f = byId(n.dataset.id); if (!f) return;
-    if (S.sel !== f.id) select(f.id);
-    drag = { id: f.id, mode: e.target.closest('.rh') ? 'resize' : 'move', sx: e.clientX, sy: e.clientY, ox: f.x, oy: f.y, ow: f.w, oh: f.h };
-    n.setPointerCapture(e.pointerId); e.preventDefault();
-  });
-  stage.addEventListener('pointermove', e => {
-    if (!drag) return;
-    const f = byId(drag.id), n = node(drag.id); if (!f || !n) return;
-    const dx = (e.clientX - drag.sx) / S.zoom, dy = (e.clientY - drag.sy) / S.zoom;
-    if (drag.mode === 'move') {
-      f.x = Math.round(drag.ox + dx); f.y = Math.round(drag.oy + dy);
-      const mid = f.x + f.w / 2, diff = mid - S.w / 2;       // snap ke tengah horizontal
-      if (Math.abs(diff) < 6) { f.x = Math.round(S.w / 2 - f.w / 2); guide.style.left = (S.w / 2) + 'px'; guide.style.display = 'block'; }
-      else guide.style.display = 'none';
-    } else {
-      f.w = Math.max(20, Math.round(drag.ow + dx));
-      if (f.type === 'qrcode') f.h = f.w;
-      else if (f.type === 'image') f.h = Math.max(20, Math.round(drag.oh + dy));
+    if ($role === 'pengasuh') {
+        return redirect()->route('dashboard.pengasuh');
     }
-    place(n, f); syncGeo(f); dirty();
-  });
-  const endDrag = () => { drag = null; guide.style.display = 'none'; };
-  stage.addEventListener('pointerup', endDrag);
-  stage.addEventListener('pointercancel', endDrag);
 
-  document.addEventListener('keydown', e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); doSave(); return; }
-    const tag = (e.target.tagName || '').toLowerCase();
-    if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable) return;
-    const f = cur(); if (!f) return;
-    if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSel(); }
-    else if (e.key.indexOf('Arrow') === 0) {
-      e.preventDefault(); const d = e.shiftKey ? 10 : 1;
-      if (e.key === 'ArrowLeft') f.x -= d; if (e.key === 'ArrowRight') f.x += d;
-      if (e.key === 'ArrowUp') f.y -= d; if (e.key === 'ArrowDown') f.y += d;
-      place(node(f.id), f); syncGeo(f); dirty();
+    if ($role === 'pengelola') {
+        return redirect()->route('dashboard.pengelola');
     }
-  });
 
-  /* ---------- zoom & pratinjau baris ---------- */
-  $('zoomIn').addEventListener('click', () => { S.fit = false; S.zoom = Math.min(3, S.zoom * 1.15); applyZoom(); });
-  $('zoomOut').addEventListener('click', () => { S.fit = false; S.zoom = Math.max(0.1, S.zoom / 1.15); applyZoom(); });
-  $('zoomLabel').addEventListener('click', () => { S.fit = false; S.zoom = 1; applyZoom(); });
-  $('zoomFit').addEventListener('click', () => { S.fit = true; applyZoom(); });
-  new ResizeObserver(() => { if (S.fit) applyZoom(); }).observe($('stageWrap'));
-
-  function renderPrev() {
-    $('rowLabel').textContent = S.rows.length ? 'Baris ' + (S.prev + 1) + ' / ' + S.rows.length : 'Contoh (belum ada data)';
-  }
-  function goRow(d) {
-    if (!S.rows.length) return;
-    S.prev = (S.prev + d + S.rows.length) % S.rows.length;
-    renderPrev(); refreshContent(); renderData();
-  }
-  $('prevRow').addEventListener('click', () => goRow(-1));
-  $('nextRow').addEventListener('click', () => goRow(1));
-
-  /* ---------- tab ---------- */
-  document.querySelectorAll('.ed-left [data-tab]').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.ed-left [data-tab]').forEach(x => x.classList.toggle('active', x === b));
-    $('t-elem').classList.toggle('d-none', b.dataset.tab !== 'elem');
-    $('t-data').classList.toggle('d-none', b.dataset.tab !== 'data');
-    if (b.dataset.tab === 'data') renderData();
-  }));
-
-  /* ---------- tab data ---------- */
-  const MAX_SHOW = 300;
-  function renderData() {
-    const labels = dataLabels(), t = $('dtable');
-    $('rowCount').textContent = S.rows.length || '';
-    t.innerHTML = '';
-    if (!labels.length) { t.innerHTML = '<div class="p-3 small text-muted">Tambahkan elemen teks dulu. Setiap label elemen teks menjadi satu kolom.</div>'; return; }
-
-    const tbl = document.createElement('table');
-    tbl.className = 'table table-sm table-bordered mb-0 align-middle';
-    const head = document.createElement('tr');
-    head.innerHTML = '<th>#</th>';
-    labels.forEach(l => { const th = document.createElement('th'); th.textContent = l; head.appendChild(th); });
-    extraFields().forEach(f => { const th = document.createElement('th'); th.textContent = f.label + (f.type === 'image' ? ' (gambar)' : ' (QR)'); head.appendChild(th); });
-    head.appendChild(document.createElement('th'));
-    const thead = document.createElement('thead'); thead.appendChild(head); tbl.appendChild(thead);
-
-    const tb = document.createElement('tbody');
-    S.rows.slice(0, MAX_SHOW).forEach((row, i) => {
-      const tr = document.createElement('tr'); if (i === S.prev) tr.className = 'on';
-      const n = document.createElement('td'); n.className = 'n'; n.textContent = i + 1;
-      n.onclick = () => { S.prev = i; renderPrev(); refreshContent(); renderData(); };
-      tr.appendChild(n);
-      labels.forEach(l => {
-        const td = document.createElement('td'), inp = document.createElement('input');
-        inp.className = 'form-control form-control-sm'; inp.value = getVal(row, l);
-        inp.addEventListener('input', () => { row[l] = inp.value; dirty(); if (i === S.prev) refreshContent(); });
-        inp.addEventListener('focus', () => { if (S.prev !== i) { S.prev = i; renderPrev(); refreshContent(); tb.querySelectorAll('tr').forEach((r, k) => r.classList.toggle('on', k === i)); } });
-        td.appendChild(inp); tr.appendChild(td);
-      });
-      extraFields().forEach(f => tr.appendChild(extraCell(f, row, i, tb)));
-      const del = document.createElement('td'); del.className = 'n';
-      del.innerHTML = '<i class="bi bi-x-lg"></i>';
-      del.onclick = () => { S.rows.splice(i, 1); S.prev = Math.min(S.prev, Math.max(0, S.rows.length - 1)); renderData(); renderPrev(); refreshContent(); dirty(); };
-      tr.appendChild(del); tb.appendChild(tr);
-    });
-    tbl.appendChild(tb); t.appendChild(tbl);
-    if (S.rows.length > MAX_SHOW) {
-      const m = document.createElement('div'); m.className = 'p-2 small text-muted';
-      m.textContent = 'Menampilkan ' + MAX_SHOW + ' dari ' + S.rows.length + ' baris. Semua baris tetap ikut tersimpan.';
-      t.appendChild(m);
+    if ($role === 'frontdesk') {
+        return redirect()->route('dashboard.frontdesk');
     }
-  }
-  $('addRowBtn').addEventListener('click', () => {
-    S.rows.push({}); S.prev = S.rows.length - 1; renderData(); renderPrev(); refreshContent(); dirty();
-  });
-  $('clearBtn').addEventListener('click', () => {
-    if (!S.rows.length || !confirm('Kosongkan semua data penerima?')) return;
-    S.rows = []; S.prev = 0; renderData(); renderPrev(); refreshContent(); dirty();
-  });
 
-  /* ---------- import ---------- */
-  function showImport(j) {
-    const m = $('importMsg'); m.innerHTML = '';
-    const d = document.createElement('div');
-    d.className = 'alert ' + (j.success ? 'alert-success' : 'alert-danger') + ' py-2 small';
-    const p = document.createElement('div'); p.textContent = j.message; d.appendChild(p);
-    if (j.ignored && j.ignored.length) { const i = document.createElement('div'); i.textContent = 'Kolom diabaikan: ' + j.ignored.join(', '); d.appendChild(i); }
-    (j.errors || []).slice(0, 5).forEach(t => { const x = document.createElement('div'); x.textContent = t; d.appendChild(x); });
-    m.appendChild(d);
-  }
-  $('importBtn').addEventListener('click', () => $('csvFile').click());
-  $('csvFile').addEventListener('change', async e => {
-    const file = e.target.files[0]; e.target.value = ''; if (!file) return;
-    if (S.dirty && !(await doSave())) return;          // label harus sudah tersimpan agar cocok dengan header CSV
-    setStatus('Mengimpor…');
-    try {
-      const fd = new FormData(); fd.append('file', file);
-      const res = await fetch(P.urls.import, { method: 'POST', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': P.csrf }, body: fd });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.success) throw new Error(errMsg(j, res));
-      j.rows.forEach(r => S.rows.push(normRow(r)));
-      renderData(); renderPrev(); refreshContent(); dirty(); showImport(j);
-    } catch (err) { showImport({ success: false, message: err.message }); setStatus('Import gagal', 'text-danger'); }
-  });
-  $('rowImgFile').addEventListener('change', async e => {
-  const file = e.target.files[0]; e.target.value = '';
-  if (!file || !imgTarget) return;
-  if (!/^image\/(png|jpeg|webp)$/.test(file.type)) return alert('Gunakan PNG, JPG, atau WEBP.');
-  if (file.size > 2 * 1024 * 1024) return alert('Ukuran gambar maksimal 2 MB.');
-  imgTarget.row[imgTarget.key] = await readDataUrl(file);
-  S.prev = imgTarget.idx; dirty(); renderData(); renderPrev(); refreshContent();
+    return redirect()->route('dashboard');
 });
-  $('tplBtn').addEventListener('click', async () => {
-    if (S.dirty && !(await doSave())) return;
-    window.location.href = P.urls.template;
-  });
 
-  /* ---------- simpan ---------- */
-  $('pname').addEventListener('input', dirty);
-  async function doSave() {
-    const btn = $('saveBtn'); btn.disabled = true; setStatus('Menyimpan…');
-    try {
-      const body = {
-        Judul: $('pname').value.trim() || 'Tanpa judul',
-        fields: S.fields.map(f => { const o = Object.assign({}, f); if (!(o.src && o.src.indexOf('data:') === 0)) delete o.src; return o; }),
-        rows: S.rows,
-      };
-      if (S.bgData) body.background = S.bgData;
-      const res = await fetch(P.urls.update, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': P.csrf, 'X-Requested-With': 'XMLHttpRequest' },
-        body: JSON.stringify(body),
-      });
-      const j = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(errMsg(j, res));
-      S.fields = j.fields; if (!byId(S.sel)) S.sel = null;
-      if (j.background) S.bg = j.background;
-      S.bgData = null; S.dirty = false;
-      setStatus('Tersimpan ' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), 'text-success');
-      if (j.rowFiles) Object.keys(j.rowFiles).forEach(n => Object.assign(S.rows[n] || {}, j.rowFiles[n]));
-      render();
-      return true;
-    } catch (err) {
-      setStatus('Gagal menyimpan', 'text-danger'); alert(err.message); return false;
-    } finally { btn.disabled = false; }
-  }
-  $('saveBtn').addEventListener('click', doSave);
-  window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-  render();
-  setStatus('Siap');
-})();
-
-  /* ---------- EKSPOR ---------- */
-  const expBtn = document.getElementById('exportBtn');
-  const expModal = new bootstrap.Modal(document.getElementById('exportModal'));
-  const expList = document.getElementById('expList');
-  const expAll = document.getElementById('expAll');
-  const expSearch = document.getElementById('expSearch');
-  const expGo = document.getElementById('expGo');
-  let expRows = [];
-  let expProject = null;
-
-  expBtn.addEventListener('click', async () => {
-    try {
-      const res = await fetch(window.__ED__.exportUrl, {
-        headers: { 'Accept': 'application/json' }
-      });
-      const j = await res.json();
-      if (!j.success) throw new Error(j.message || 'Gagal memuat data.');
-      expRows = j.rows;
-      expProject = j.project;
-      renderExportList(expRows);
-      expModal.show();
-    } catch (e) {
-      alert('Gagal memuat data: ' + e.message);
+Route::get('/dashboard', function () {
+    // Redirect berdasarkan role
+    $role = auth()->user()?->role;
+    if ($role === 'mahasiswa') {
+        return redirect()->route('dashboard.mahasiswa');
     }
-  });
+    if ($role === 'pengasuh') {
+        return redirect()->route('dashboard.pengasuh');
+    }
+    if ($role === 'admin') {
+        return redirect()->route('dashboard.admin');
+    }
+    if ($role === 'superadmin') {
+        return redirect()->route('dashboard.superadmin');
+    }
+    if ($role === 'pengelola') {
+        return redirect()->route('dashboard.pengelola');
+    }
+    if ($role === 'frontdesk') {
+        return redirect()->route('dashboard.frontdesk');
+    }
+    return view('dashboard');
+})->middleware(['auth', 'verified'])->name('dashboard');
 
-  function renderExportList(data) {
-    expList.innerHTML = '';
-    data.forEach(r => {
-      const div = document.createElement('div');
-      div.className = 'form-check border-bottom pb-1 mb-1';
-      div.innerHTML = `
-        <input class="form-check-input exp-item" type="checkbox" value="${r.id}" id="exp_${r.id}" checked>
-        <label class="form-check-label" for="exp_${r.id}">
-          <b>${r.NamaPenerima}</b> <span class="text-muted small">(${r.NomorSertifikat})</span>
-        </label>
-      `;
-      expList.appendChild(div);
+// Role-specific dashboards
+Route::get('/dashboard/admin', [DashboardAdminController::class, 'index'])
+    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk'])
+    ->name('dashboard.admin');
+Route::get('/dashboard/admin/chart-data', [DashboardAdminController::class, 'chartData'])
+    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk'])
+    ->name('dashboard.admin.chart-data');
+// Mark an active cuti as 'keluar' (finished)
+Route::post('/dashboard/admin/keluar-cuti', [DashboardAdminController::class, 'keluarCuti'])
+    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk,pengasuh'])
+    ->name('dashboard.admin.keluar-cuti');
+
+Route::post('/dashboard/admin/masuk-cuti', [DashboardAdminController::class, 'masukCuti'])
+    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk,pengasuh'])
+    ->name('dashboard.admin.masuk-cuti');
+
+Route::get('/dashboard/superadmin', [DashboardAdminController::class, 'index'])
+    ->middleware(['auth', 'role:superadmin'])
+    ->name('dashboard.superadmin');
+
+Route::get('/dashboard/pengelola', [DashboardAdminController::class, 'index'])
+    ->middleware(['auth', 'role:pengelola'])
+    ->name('dashboard.pengelola');
+
+Route::get('/dashboard/frontdesk', [DashboardAdminController::class, 'index'])
+    ->middleware(['auth', 'role:frontdesk'])
+    ->name('dashboard.frontdesk');
+
+Route::middleware(['auth', 'role:pengelola,frontdesk,pengasuh,admin,superadmin'])
+    ->prefix('dashboard/keberadaan')
+    ->name('dashboard.occupancy.')
+    ->group(function () {
+        Route::get('/mahasiswa-asrama/export', [DashboardOccupancyController::class, 'exportDorm'])
+            ->name('dorm.export');
+        Route::get('/mahasiswa-izin/export', [DashboardOccupancyController::class, 'exportLeave'])
+            ->name('leave.export');
+        Route::get('/{status}', [DashboardOccupancyController::class, 'index'])
+            ->whereIn('status', ['asrama', 'izin'])
+            ->name('index');
     });
-  }
 
-  expSearch.addEventListener('input', () => {
-    const q = expSearch.value.toLowerCase();
-    renderExportList(expRows.filter(r => r.NamaPenerima.toLowerCase().includes(q)));
-  });
+// Mahasiswa Dashboard
+Route::get('/dashboard/mahasiswa', [DashboardMahasiswaController::class, 'index'])
+    ->middleware(['auth', 'role:mahasiswa'])
+    ->name('dashboard.mahasiswa');
 
-  expAll.addEventListener('change', () => {
-    document.querySelectorAll('.exp-item').forEach(cb => cb.checked = expAll.checked);
-  });
+Route::get('/dashboard/mahasiswa/chart-data', [DashboardMahasiswaController::class, 'chartData'])
+    ->middleware(['auth', 'role:mahasiswa'])
+    ->name('dashboard.mahasiswa.chart-data');
 
-  expGo.addEventListener('click', async () => {
-    const selectedIds = Array.from(document.querySelectorAll('.exp-item:checked')).map(cb => cb.value);
-    if (!selectedIds.length) return alert('Pilih minimal satu penerima.');
+// Pengasuh Dashboard
+Route::get('/dashboard/pengasuh', [DashboardPengasuhController::class, 'index'])
+    ->middleware(['auth', 'role:pengasuh'])
+    ->name('dashboard.pengasuh');
 
-    const format = document.getElementById('expFormat').value;
-    const selectedRows = expRows.filter(r => selectedIds.includes(String(r.id)));
-    const progress = document.getElementById('expProgress');
-    const progressBar = progress.querySelector('.progress-bar');
-    const status = document.getElementById('expStatus');
+Route::get('/dashboard/pengasuh/chart-data', [DashboardPengasuhController::class, 'chartData'])
+    ->middleware(['auth', 'role:pengasuh'])
+    ->name('dashboard.pengasuh.chart-data');
 
-    progress.classList.remove('d-none');
-    expGo.disabled = true;
-    status.textContent = 'Memuat background...';
+Route::post('/dashboard/pengasuh/masuk-cuti', [DashboardPengasuhController::class, 'masukCuti'])
+    ->middleware(['auth', 'role:pengasuh'])
+    ->name('dashboard.pengasuh.masuk-cuti');
 
-    const zip = new JSZip();
-    let bgImg = null;
-    if (expProject.background) {
-      try { bgImg = await loadImage(expProject.background); }
-      catch (e) { alert('Gagal memuat background: ' + e.message); progress.classList.add('d-none'); expGo.disabled = false; return; }
-    }
+Route::get('/dashboard/pengasuh/mahasiswa-asuh', [DashboardPengasuhController::class, 'mahasiswaAsuh'])
+    ->middleware(['auth', 'role:pengasuh'])
+    ->name('dashboard.pengasuh.mahasiswa-asuh');
 
-    for (let i = 0; i < selectedRows.length; i++) {
-      const row = selectedRows[i];
-      const canvas = document.createElement('canvas');
-      canvas.width = expProject.width;
-      canvas.height = expProject.height;
-      const ctx = canvas.getContext('2d');
+Route::get('/dashboard/pengasuh/mahasiswa-asuh/export', [DashboardPengasuhController::class, 'exportMahasiswaAsuh'])
+    ->middleware(['auth', 'role:pengasuh'])
+    ->name('dashboard.pengasuh.mahasiswa-asuh.export');
 
-      if (bgImg) ctx.drawImage(bgImg, 0, 0, expProject.width, expProject.height);
-
-      for (const f of expProject.fields) {
-        const val = row.Elemen[f.label] || '';
-        const key = '@' + f.id;
-        const xval = row.Elemen[key] || '';
-
-        ctx.save();
-        ctx.globalAlpha = (f.opacity || 100) / 100;
-
-        if (f.type === 'text') {
-          const txt = f.static ? (f.text || '') : val;
-          if (txt) {
-            ctx.font = `${f.bold ? 'bold ' : ''}${f.italic ? 'italic ' : ''}${f.size}px '${f.font}', sans-serif`;
-            ctx.fillStyle = f.color;
-            ctx.textAlign = f.align || 'left';
-            ctx.textBaseline = 'top';
-            ctx.fillText(txt, f.x, f.y);
-          }
-        } else if (f.type === 'qrcode') {
-          const qrText = xval || (f.qrText || '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, k) => row.Elemen[k.trim()] || k.trim());
-          if (qrText) {
-            try {
-              const q = qrcode(0, 'M'); q.addData(qrText); q.make();
-              const n = q.getModuleCount();
-              const cell = f.w / n;
-              if (f.qrBg) { ctx.fillStyle = '#fff'; ctx.fillRect(f.x, f.y, f.w, f.h); }
-              ctx.fillStyle = f.qrColor || '#000';
-              for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-                if (q.isDark(r, c)) ctx.fillRect(f.x + c * cell, f.y + r * cell, cell, cell);
-              }
-            } catch (e) { /* ignore */ }
-          }
-        } else if (f.type === 'image') {
-          const srcPath = xval || f.src;
-          if (srcPath) {
-            let src = srcPath;
-           if (!src.startsWith('data:') && !src.startsWith('http')) {
-                src = P.project.storage + src; 
-            }
-            try {
-              const img = await loadImage(src);
-              ctx.drawImage(img, f.x, f.y, f.w, f.h);
-            } catch (e) { /* ignore */ }
-          }
-        }
-        ctx.restore();
-      }
-
-      const filename = `${sanitize(row.NamaPenerima)}_${sanitize(row.NomorSertifikat)}`;
-      if (format === 'pdf') {
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: expProject.width > expProject.height ? 'landscape' : 'portrait',
-          unit: 'px',
-          format: [expProject.width, expProject.height],
-        });
-        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, expProject.width, expProject.height);
-        zip.file(filename + '.pdf', pdf.output('blob'));
-      } else {
-        const blob = await new Promise(res => canvas.toBlob(res, format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95));
-        zip.file(filename + '.' + format, blob);
-      }
-
-      progressBar.style.width = Math.round(((i + 1) / selectedRows.length) * 100) + '%';
-      status.textContent = `Memproses ${i + 1} dari ${selectedRows.length}...`;
-    }
-
-    status.textContent = 'Membuat file ZIP...';
-    const zipBlob = await zip.generateAsync({ type: 'blob' });
-    const url = URL.createObjectURL(zipBlob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `Sertifikat_${sanitize(expProject.name)}_${format}.zip`;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    progress.classList.add('d-none');
-    expGo.disabled = false;
-    expModal.hide();
-  });
-
-  function sanitize(str) {
-    return (str || '').replace(/[^a-z0-9]/gi, '_').replace(/_+/g, '_');
-  }
-
-  function loadImage(url) {
-    return new Promise((res, rej) => {
-      const img = new Image();
-      img.crossOrigin = 'Anonymous';
-      img.onload = () => res(img);
-      img.onerror = rej;
-      img.src = url;
+//wilayah routes (restricted to `admin` and `superadmin`)
+Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
+    // Province Routes
+    Route::prefix('provinces')->name('provinces.')->group(function () {
+        Route::get('/', [ProvinceController::class, 'index'])->name('index');
+        Route::post('/', [ProvinceController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [ProvinceController::class, 'getProvince'])->name('get');
+        Route::put('/{id}', [ProvinceController::class, 'update'])->name('update');
+        Route::delete('/{id}', [ProvinceController::class, 'destroy'])->name('destroy');
+        Route::get('/export/excel', [ProvinceController::class, 'export'])->name('export');
+        Route::post('/import/excel', [ProvinceController::class, 'import'])->name('import');
+        Route::get('/download/template', [ProvinceController::class, 'downloadTemplate'])->name('download.template');
     });
-  }
-</script>
-@endverbatim
-@endpush
+
+    // City Routes
+    Route::prefix('cities')->name('cities.')->group(function () {
+        Route::get('/', [CityController::class, 'index'])->name('index');
+        Route::post('/', [CityController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [CityController::class, 'getCity'])->name('get');
+        Route::put('/{id}', [CityController::class, 'update'])->name('update');
+        Route::delete('/{id}', [CityController::class, 'destroy'])->name('destroy');
+        Route::get('/export/excel', [CityController::class, 'export'])->name('export');
+        Route::post('/import/excel', [CityController::class, 'import'])->name('import');
+        Route::get('/download/template', [CityController::class, 'downloadTemplate'])->name('download.template');
+    });
+
+    // District Routes
+    Route::prefix('districts')->name('districts.')->group(function () {
+        Route::get('/', [DistrictController::class, 'index'])->name('index');
+        Route::post('/', [DistrictController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [DistrictController::class, 'getDistrict'])->name('get');
+        Route::put('/{id}', [DistrictController::class, 'update'])->name('update');
+        Route::delete('/{id}', [DistrictController::class, 'destroy'])->name('destroy');
+        Route::get('/export/excel', [DistrictController::class, 'export'])->name('export');
+        Route::post('/import/excel', [DistrictController::class, 'import'])->name('import');
+        Route::get('/download/template', [DistrictController::class, 'downloadTemplate'])->name('download.template');
+    });
+
+    // Village Routes
+    Route::prefix('villages')->name('villages.')->group(function () {
+        Route::get('/', [VillageController::class, 'index'])->name('index');
+        Route::post('/', [VillageController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [VillageController::class, 'getVillage'])->name('get');
+        Route::put('/{id}', [VillageController::class, 'update'])->name('update');
+        Route::delete('/{id}', [VillageController::class, 'destroy'])->name('destroy');
+        Route::get('/export/excel', [VillageController::class, 'export'])->name('export');
+        Route::post('/import/excel', [VillageController::class, 'import'])->name('import');
+        Route::get('/download/template', [VillageController::class, 'downloadTemplate'])->name('download.template');
+    });
+
+    // Campus Routes
+    Route::prefix('campuses')->name('campuses.')->group(function () {
+        Route::get('/', [CampusController::class, 'index'])->name('index');
+        Route::post('/', [CampusController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [CampusController::class, 'getCampus'])->name('get');
+        Route::put('/{id}', [CampusController::class, 'update'])->name('update');
+        Route::delete('/{id}', [CampusController::class, 'destroy'])->name('destroy');
+        Route::get('/export/excel', [CampusController::class, 'export'])->name('export');
+        Route::post('/import/excel', [CampusController::class, 'import'])->name('import');
+        Route::get('/download/template', [CampusController::class, 'downloadTemplate'])->name('download.template');
+    });
+    // Jurusan Routes
+    Route::prefix('jurusans')->name('jurusans.')->group(function () {
+        Route::get('/', [JurusanController::class, 'index'])->name('index');
+        Route::post('/', [JurusanController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [JurusanController::class, 'getJurusan'])->name('get');
+        Route::put('/{id}', [JurusanController::class, 'update'])->name('update');
+        Route::delete('/{id}', [JurusanController::class, 'destroy'])->name('destroy');
+        Route::get('/export/excel', [JurusanController::class, 'export'])->name('export');
+        Route::post('/import/excel', [JurusanController::class, 'import'])->name('import');
+        Route::get('/download/template', [JurusanController::class, 'downloadTemplate'])->name('download.template');
+    });
+
+    // Pengasuh Routes
+    Route::prefix('pengasuhs')->name('pengasuhs.')->group(function () {
+        Route::get('/', [PengasuhController::class, 'index'])->name('index');
+        Route::post('/', [PengasuhController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [PengasuhController::class, 'getPengasuh'])->name('get');
+        Route::put('/{id}', [PengasuhController::class, 'update'])->name('update');
+        Route::delete('/{id}', [PengasuhController::class, 'destroy'])->name('destroy');
+        Route::post('/bulk-delete', [PengasuhController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::get('/export/excel', [PengasuhController::class, 'export'])->name('export');
+        Route::post('/import/excel', [PengasuhController::class, 'import'])->name('import');
+        Route::get('/download/template', [PengasuhController::class, 'downloadTemplate'])->name('download.template');
+    });
+
+    // Admin Routes
+    Route::prefix('admins')->name('admins.')->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('index');
+        Route::post('/', [AdminController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [AdminController::class, 'getAdmin'])->name('get');
+        Route::put('/{id}', [AdminController::class, 'update'])->name('update');
+        Route::delete('/{id}', [AdminController::class, 'destroy'])->name('destroy');
+        Route::post('/bulk-delete', [AdminController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::get('/export/excel', [AdminController::class, 'export'])->name('export');
+        Route::post('/import/excel', [AdminController::class, 'import'])->name('import');
+        Route::get('/download/template', [AdminController::class, 'downloadTemplate'])->name('download.template');
+    });
+
+    // Mahasiswa Routes
+    Route::prefix('mahasiswas')->name('mahasiswas.')->group(function () {
+        Route::get('/', [MahasiswaController::class, 'index'])->name('index');
+        Route::get('/create', [MahasiswaController::class, 'create'])->name('create');
+        Route::post('/', [MahasiswaController::class, 'store'])->name('store');
+        Route::get('/{id}/edit', [MahasiswaController::class, 'edit'])->name('edit');
+        Route::get('/{id}/get', [MahasiswaController::class, 'getMahasiswa'])->name('get');
+        Route::put('/{id}', [MahasiswaController::class, 'update'])->name('update');
+        Route::delete('/{id}', [MahasiswaController::class, 'destroy'])->name('destroy');
+        Route::post('/bulk-delete', [MahasiswaController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::get('/export/excel', [MahasiswaController::class, 'export'])->name('export');
+        Route::post('/import/excel', [MahasiswaController::class, 'import'])->name('import');
+        Route::get('/download/template', [MahasiswaController::class, 'downloadTemplate'])->name('download.template');
+    });
+    //pengelola routes
+    Route::prefix('pengelolas')->name('pengelolas.')->group(function () {
+        Route::get('/', [PengelolaController::class, 'index'])->name('index');
+        Route::post('/', [PengelolaController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [PengelolaController::class, 'getPengelola'])->name('get');
+        Route::put('/{id}', [PengelolaController::class, 'update'])->name('update');
+        Route::delete('/{id}', [PengelolaController::class, 'destroy'])->name('destroy');
+        Route::post('/bulk-delete', [PengelolaController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::get('/export/excel', [PengelolaController::class, 'export'])->name('export');
+        Route::post('/import/excel', [PengelolaController::class, 'import'])->name('import');
+        Route::get('/download/template', [PengelolaController::class, 'downloadTemplate'])->name('download.template');
+    });
+
+    Route::prefix('frontdesks')->name('frontdesks.')->group(function () {
+        Route::get('/', [FrontdeskController::class, 'index'])->name('index');
+        Route::post('/', [FrontdeskController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [FrontdeskController::class, 'getFrontdesk'])->name('get');
+        Route::put('/{id}', [FrontdeskController::class, 'update'])->name('update');
+        Route::delete('/{id}', [FrontdeskController::class, 'destroy'])->name('destroy');
+        Route::post('/bulk-delete', [FrontdeskController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::get('/export/excel', [FrontdeskController::class, 'export'])->name('export');
+        Route::post('/import/excel', [FrontdeskController::class, 'import'])->name('import');
+        Route::get('/download/template', [FrontdeskController::class, 'downloadTemplate'])->name('download.template');
+    });
+    Route::prefix('superadmins')->name('superadmins.')->group(function () {
+        Route::get('/', [SuperAdminController::class, 'index'])->name('index');
+        Route::post('/', [SuperAdminController::class, 'store'])->name('store');
+        Route::get('/{id}/get', [SuperAdminController::class, 'getSuperadmin'])->name('get');
+        Route::put('/{id}', [SuperAdminController::class, 'update'])->name('update');
+        Route::delete('/{id}', [SuperAdminController::class, 'destroy'])->name('destroy');
+        Route::post('/bulk-delete', [SuperAdminController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::get('/export/excel', [SuperAdminController::class, 'export'])->name('export');
+        Route::post('/import/excel', [SuperAdminController::class, 'import'])->name('import');
+        Route::get('/download/template', [SuperAdminController::class, 'downloadTemplate'])->name('download.template');
+    });
+});
+
+Route::middleware('auth')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // My Account Routes
+    Route::get('/my-account', [ProfileController::class, 'myAccount'])->name('profile.my-account');
+    Route::put('/my-account', [ProfileController::class, 'updateAccount'])->name('profile.update-account');
+    Route::put('/my-account/social-media', [ProfileController::class, 'updateSocialMedia'])->name('profile.update-social-media');
+
+    // Reset Password Routes
+    Route::get('/reset-password', [ProfileController::class, 'resetPasswordForm'])->name('profile.reset-password-form');
+    Route::post('/reset-password', [App\Http\Controllers\Auth\PasswordController::class, 'update'])->name('password.update');
+});
+
+require __DIR__ . '/auth.php';
+
+// API Wilayah (cascading select — accessible oleh semua role yang login)
+Route::middleware('auth')->prefix('api/wilayah')->name('api.wilayah.')->group(function () {
+    Route::get('/provinces',             [ProvinceController::class, 'apiList'])->name('provinces');
+    Route::get('/cities/{provinceCode}', [CityController::class, 'apiByProvince'])->name('cities');
+    Route::get('/districts/{cityCode}',  [DistrictController::class, 'apiByCity'])->name('districts');
+    Route::get('/villages/{districtCode}', [VillageController::class, 'apiByDistrict'])->name('villages');
+
+    // Endpoint by ID (untuk cascading select di form yang diakses semua role)
+    Route::get('/cities-by-province/{provinceId}',   [CityController::class, 'apiByProvinceId'])->name('cities.by.province');
+    Route::get('/districts-by-city/{cityId}',         [DistrictController::class, 'apiByCityId'])->name('districts.by.city');
+    Route::get('/villages-by-district/{districtId}',  [VillageController::class, 'apiByDistrictId'])->name('villages.by.district');
+});
+
+// API Jurusan by Campus (accessible oleh semua role yang login)
+Route::middleware('auth')->get('/api/jurusans-by-campus/{campusId}', [JurusanController::class, 'apiByCampus'])->name('api.jurusans.by.campus');
+
+// Plotting pengasuh <-> mahasiswa (restricted to admin & superadmin)
+Route::middleware(['auth', 'role:admin,superadmin'])->prefix('pengasuh-mahasiswas')->name('pengasuh-mahasiswas.')->group(function () {
+    Route::get('/', [PengasuhMahasiswaController::class, 'index'])->name('index');
+    Route::get('/list', [PengasuhMahasiswaController::class, 'list'])->name('list');
+    Route::get('/unassigned', [PengasuhMahasiswaController::class, 'unassigned'])->name('unassigned');
+    Route::get('/export/excel', [PengasuhMahasiswaController::class, 'export'])->name('export');
+    Route::post('/import/excel', [PengasuhMahasiswaController::class, 'import'])->name('import');
+    Route::get('/download/template', [PengasuhMahasiswaController::class, 'downloadTemplate'])->name('download.template');
+    Route::post('/', [PengasuhMahasiswaController::class, 'store'])->name('store');
+    Route::delete('/{id}', [PengasuhMahasiswaController::class, 'destroy'])->name('destroy');
+});
+
+// Ajuan Cuti Keagamaan
+use App\Http\Controllers\CutiKeagamaanController;
+
+Route::middleware(['auth'])->prefix('ajuan-cuti-keagamaan')->name('ajuan-cuti-keagamaan.')->group(function () {
+    Route::get('/', [CutiKeagamaanController::class, 'index'])->name('index');
+    Route::get('/export', [CutiKeagamaanController::class, 'export'])->name('export');
+    Route::get('/create', [CutiKeagamaanController::class, 'create'])->middleware('role:mahasiswa')->name('create');
+    Route::post('/', [CutiKeagamaanController::class, 'store'])->middleware('role:mahasiswa')->name('store');
+    Route::get('/{id}', [CutiKeagamaanController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [CutiKeagamaanController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
+    Route::put('/{id}', [CutiKeagamaanController::class, 'update'])->middleware('role:mahasiswa')->name('update');
+    Route::delete('/{id}', [CutiKeagamaanController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
+    Route::post('/{id}/verify', [CutiKeagamaanController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
+    Route::get('/{id}/persetujuan', [CutiKeagamaanController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
+});
+Route::middleware(['auth'])->prefix('ajuan-cuti-urgent')->name('ajuan-cuti-urgent.')->group(function () {
+    Route::get('/', [AjuanUrgentController::class, 'index'])->name('index');
+    Route::get('/export', [AjuanUrgentController::class, 'export'])->name('export');
+    Route::get('/create', [AjuanUrgentController::class, 'create'])->middleware('role:pengasuh')->name('create');
+    Route::post('/', [AjuanUrgentController::class, 'store'])->middleware('role:pengasuh')->name('store');
+    Route::get('/{id}', [AjuanUrgentController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [AjuanUrgentController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
+    Route::put('/{id}', [AjuanUrgentController::class, 'update'])->middleware('role:mahasiswa')->name('update');
+    Route::delete('/{id}', [AjuanUrgentController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
+    Route::post('/{id}/verify', [AjuanUrgentController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
+    Route::get('/{id}/persetujuan', [AjuanUrgentController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
+});
+Route::middleware(['auth'])->prefix('ajuan-cuti-extend')->name('ajuan-cuti-extend.')->group(function () {
+    Route::get('/', [AjuanExtendController::class, 'index'])->name('index');
+    Route::get('/export', [AjuanExtendController::class, 'export'])->name('export');
+    Route::get('/create', [AjuanExtendController::class, 'create'])->middleware('role:pengasuh')->name('create');
+    Route::post('/', [AjuanExtendController::class, 'store'])->middleware('role:pengasuh')->name('store');
+    Route::get('/{id}', [AjuanExtendController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [AjuanExtendController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
+    Route::put('/{id}', [AjuanExtendController::class, 'update'])->middleware('role:mahasiswa')->name('update');
+    Route::delete('/{id}', [AjuanExtendController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
+    Route::post('/{id}/verify', [AjuanExtendController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
+    Route::get('/{id}/persetujuan', [AjuanExtendController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
+});
+Route::middleware(['auth'])->prefix('ajuan-cuti-kampus')->name('ajuan-cuti-kampus.')->group(function () {
+    Route::get('/', [AjuanCutiKampusController::class, 'index'])->name('index');
+    Route::get('/export', [AjuanCutiKampusController::class, 'export'])->name('export');
+    Route::get('/create', [AjuanCutiKampusController::class, 'create'])->middleware('role:mahasiswa')->name('create');
+    Route::post('/', [AjuanCutiKampusController::class, 'store'])->middleware('role:mahasiswa')->name('store');
+    Route::get('/{id}', [AjuanCutiKampusController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [AjuanCutiKampusController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
+    Route::put('/{id}', [AjuanCutiKampusController::class, 'update'])->middleware('role:mahasiswa')->name('update');
+    Route::delete('/{id}', [AjuanCutiKampusController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
+    Route::post('/{id}/verify', [AjuanCutiKampusController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
+    Route::get('/{id}/persetujuan', [AjuanCutiKampusController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
+});
+Route::middleware(['auth'])->prefix('ajuan-cuti-semester')->name('ajuan-cuti-semester.')->group(function () {
+    Route::get('/', [AjuanCutiSemesterController::class, 'index'])->name('index');
+    Route::get('/export', [AjuanCutiSemesterController::class, 'export'])->name('export');
+    Route::get('/create', [AjuanCutiSemesterController::class, 'create'])->middleware('role:mahasiswa')->name('create');
+    Route::post('/', [AjuanCutiSemesterController::class, 'store'])->middleware('role:mahasiswa')->name('store');
+    Route::get('/{id}', [AjuanCutiSemesterController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [AjuanCutiSemesterController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
+    Route::put('/{id}', [AjuanCutiSemesterController::class, 'update'])->middleware('role:mahasiswa')->name('update');
+    Route::delete('/{id}', [AjuanCutiSemesterController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
+    Route::post('/{id}/verify', [AjuanCutiSemesterController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
+    Route::get('/{id}/persetujuan', [AjuanCutiSemesterController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
+});
+Route::middleware(['auth'])->prefix('ajuan-cuti-mandiri')->name('ajuan-cuti-mandiri.')->group(function () {
+    Route::get('/', [AjuanMandiriController::class, 'index'])->name('index');
+    Route::get('/export', [AjuanMandiriController::class, 'export'])->name('export');
+    Route::get('/create', [AjuanMandiriController::class, 'create'])->middleware('role:mahasiswa')->name('create');
+    Route::post('/', [AjuanMandiriController::class, 'store'])->middleware('role:mahasiswa')->name('store');
+    Route::get('/{id}', [AjuanMandiriController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [AjuanMandiriController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
+    Route::put('/{id}', [AjuanMandiriController::class, 'update'])->middleware('role:mahasiswa')->name('update');
+    Route::delete('/{id}', [AjuanMandiriController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
+    Route::post('/{id}/verify', [AjuanMandiriController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
+    Route::get('/{id}/persetujuan', [AjuanMandiriController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
+});

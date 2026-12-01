@@ -31,6 +31,6 @@ class DetailsCertificate extends Model
 
     public function certificate(): BelongsTo
     {
-        return $this->belongsTo(Certificate::class, 'id_Sertifikat');
+        return $this->belongsTo(Certificates::class, 'id_Sertifikat');
     }
 }
