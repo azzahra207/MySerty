@@ -1,49 +1,45 @@
 @extends('layouts.app')
+@section('page-title', 'Lupa Password')
+@section('breadcrumb', 'Lupa Password')
+
 @section('content')
-<link rel="stylesheet" href="css/style.css">
-<h1 class="text-center" style="font-family:Cooper black">{{ __('Reset Password') }}</h1>
-<div class="container">
-    <div style="display:flex;margin:0">
-    <img src="img/3.png" style="width:50%" alt="">
-      <div style="width:50%">
-        <div>
-            <div class="card" style="height:580px;background-color:rgba(24, 137, 172, 0.2);border:0px">
-                <h2 class="text-center m-5">Isi Formulir Berikut</h2>
+@include('auth.partials.gaya')
 
+<div class="kartu-auth d-flex align-items-center">
+    <div class="row w-100 mx-0 align-items-center g-5">
+        @include('auth.partials.panel')
 
-                <div class="card-body">
-                    @if (session('status'))
-                        <div class="alert alert-success" role="alert">
-                            {{ session('status') }}
-                        </div>
-                    @endif
-                    <form method="POST" action="{{ route('password.email') }}">
-                        @csrf
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
+        <div class="col-lg-6">
+        <div class="form-auth mx-auto">
+    <div class="text-center mb-4">
+        <span class="text-brand auth-kuas d-inline-block d-lg-none mb-3"><span>My</span>Serti</span>
+        <h1 class="auth-judul fw-bold mb-1">Lupa password?</h1>
+        <p class="mb-0">Masukkan email akunmu. Kami kirim tautan untuk membuat password baru.</p>
+    </div>
 
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus>
+    @if (session('status'))
+        <div class="alert alert-success" role="alert">{{ session('status') }}</div>
+    @endif
 
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Send Password Reset Link') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
+    <form method="POST" action="{{ route('password.email') }}">
+        @csrf
+
+        <div class="mb-4">
+            <label for="email">Email</label>
+            <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email" autofocus placeholder="nama@email.com">
+            @error('email')
+                <span class="invalid-feedback" role="alert"><strong>{{ $message }}</strong></span>
+            @enderror
+        </div>
+
+        <button type="submit" class="btn btn-emas btn-lg fw-bold w-100 mb-3">Kirim tautan reset</button>
+
+        <p class="text-center mb-0">
+            Sudah ingat? <a class="link-auth fw-bold" href="{{ route('login') }}">Kembali masuk</a>
+        </p>
+    </form>
+        </div>
         </div>
     </div>
-</div>
 </div>
 @endsection
