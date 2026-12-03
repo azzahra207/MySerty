@@ -78,7 +78,7 @@
                                 data-nomor="{{ $d->NomorSertifikat }}">
                             Edit
                         </button>
-                        <form action="#" method="POST" class="d-inline" onsubmit="return confirm('Hapus sertifikat ini?')">
+                        <form action="{{route('penerima.destroy',$d->id)}}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data penerima ini?')">
                             @csrf @method('DELETE')
                             <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
                         </form>
@@ -104,7 +104,7 @@
 <!-- Modal Edit -->
 <div class="modal fade" id="modalEdit" tabindex="-1">
     <div class="modal-dialog">
-        <form action="#" method="POST" class="modal-content" id="formEditPenerima">
+            <form id="formEditPenerima" action="{{ route('sertifikat.update-penerima', '__ID__') }}" data-action-template="{{ route('sertifikat.update-penerima', '__ID__') }}" method="POST" enctype="multipart/form-data" class="modal-content">            
             @csrf @method('PUT')
             <div class="modal-header">
                 <h5 class="modal-title">Edit Penerima</h5>
@@ -144,7 +144,8 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('editNomor').value = nomor;
 
         // Ubah action form (sesuaikan route update kamu)
-        // formEdit.action = `{{ url('/sertifikat/penerima') }}/${id}`;
+        const actionTemplate = formEdit.getAttribute('data-action-template');
+        formEdit.action = actionTemplate.replace('__ID__', id);
     });
 });
 </script>

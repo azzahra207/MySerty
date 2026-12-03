@@ -6,7 +6,6 @@ use App\Models\Certificates;
 use App\Models\Member;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-
 class EksporController extends Controller
 {
     public function exportData(Request $request, Certificates $sertifikat)

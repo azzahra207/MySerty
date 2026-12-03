@@ -35,11 +35,6 @@ class Certificates extends Model
         return $this->belongsTo(Organization::class, 'id_Organisasi');
     }
 
-    public function folder(): BelongsTo
-    {
-        return $this->belongsTo(Folder::class, 'id_Folder');
-    }
-
     public function details(): HasMany
     {
         return $this->hasMany(DetailsCertificate::class, 'id_Sertifikat');

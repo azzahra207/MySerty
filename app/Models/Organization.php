@@ -25,11 +25,6 @@ class Organization extends Model
         return $this->hasMany(Certificate::class, 'id_Organisasi');
     }
 
-    public function folders(): HasMany
-    {
-        return $this->hasMany(Folder::class, 'id_Organisasi');
-    }
-
     public function members(): HasMany
     {
         return $this->hasMany(Member::class, 'id_Organisasi');
