@@ -17,16 +17,13 @@ class DetailsCertificate extends Model
     protected $fillable = [
         'id_Sertifikat',
         'NamaPenerima',
+        'Email',
         'NomorSertifikat',
         'Elemen',
-        'barcode',
-        'img',
     ];
 
     protected $casts = [
         'Elemen' => 'array',
-        'barcode' => 'array',
-        'img' => 'array',
     ];
 
     public function certificate(): BelongsTo

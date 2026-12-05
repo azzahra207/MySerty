@@ -4,6 +4,9 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\OrganisasiController;
 use App\Http\Controllers\SertifikatController;
+use App\Http\Controllers\GoogleController;
+use App\Http\Controllers\PengaturanController;
+
 
 Route::get('/logout', 'App\Http\Controllers\Auth\LoginController@logout')->name('logout');
 Auth::routes(['verify' => true]);
@@ -33,11 +36,22 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/sertifikat/penerima/{id}',[App\Http\Controllers\SertifikatController::class,'updatePenerima'])->name('sertifikat.update-penerima');
 
     Route::delete('/penerima/destroy/{id}',[App\Http\Controllers\SertifikatController::class, 'destroy_penerima'])->name('penerima.destroy');
+    Route::delete('/hapus-akun', [App\Http\Controllers\UserController::class, 'destroy'])->name('account.destroy');
+    
+    Route::get('/pengaturan/', [PengaturanController::class, 'index'])->name('pengaturan.index');
+    Route::put('/pengaturan/profil', [PengaturanController::class, 'updateProfil'])->name('pengaturan.profil');
+    Route::delete('/pengaturan/foto', [PengaturanController::class, 'hapusFoto'])->name('pengaturan.foto.hapus');
+    Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
     });
+
+    
+
+
+Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.login');
+Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
 
 Route::view('/sertifikat/generate', 'sertifikat.generate');
 Route::view('/users', 'users.index');
-Route::view('/pengaturan', 'pengaturan.index');
 
 Route::get('/clear-cache', function () {
     Artisan::call('config:clear');

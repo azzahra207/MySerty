@@ -85,7 +85,7 @@
     <div class="d-flex justify-content-between mb-3">
         <h5 class="mb-0">Sertifikat Terbaru</h5>
         <span>
-            <a href="/sertifikat/generate" class="btn btn-success btn-sm">+ Generate Sertifikat</a>
+            <a href="/sertifikat/template" class="btn btn-success btn-sm">+ Generate Sertifikat</a>
         </span>
     </div>
     <div class="table-responsive">

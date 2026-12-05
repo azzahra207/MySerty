@@ -17,7 +17,7 @@
     --ed-sel: #e8f5ee;
     display: flex;
     flex-direction: column;
-    background: #fff;
+    /* background: #fff; */
     font-size: 14px;
     height: calc(100vh - var(--topbar-height));
     height: calc(100dvh - var(--topbar-height));
@@ -70,7 +70,7 @@
 .ed-left .nav-link.active {
     color: var(--ed-primary);
     border-bottom-color: var(--ed-primary);
-    background: none;
+    /* background: none; */
 }
 
 .ed-pane {
@@ -85,13 +85,13 @@
 
 .fi.active {
     border-color: var(--ed-primary) !important;
-    background: var(--ed-sel) !important;
+    /* background: var(--ed-sel) !important; */
     color: #1e2a3e !important;
 }
 
 .chip {
     border: 1px solid #cbd5e1;
-    background: #f1f5f9;
+    /* background: #f1f5f9; */
     color: #334155;
     border-radius: 99px;
     padding: 1px 9px;
@@ -107,7 +107,7 @@
 .dtable th {
     position: sticky;
     top: 0;
-    background: #f8fafc;
+    /* background: #f8fafc; */
     white-space: nowrap;
 }
 
@@ -126,11 +126,11 @@
     border: 0;
     border-radius: 0;
     min-width: 120px;
-    background: transparent;
+    /* background: transparent; */
 }
 
 .dtable tr.on td {
-    background: var(--ed-sel);
+    /* background: var(--ed-sel); */
 }
 
 .ed-center {
@@ -138,7 +138,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: #e9edf2;
+    /* background: #e9edf2; */
 }
 
 .ed-tool {
@@ -147,7 +147,7 @@
     gap: 8px;
     padding: 6px 14px;
     border-bottom: 1px solid var(--ed-line);
-    background: #f8fafc;
+    /* background: #f8fafc; */
     font-size: 13px;
 }
 
@@ -216,7 +216,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f1f5f9;
+    /* background: #f1f5f9; */
     color: #94a3b8;
     font: 12px sans-serif;
     border: 1px dashed #cbd5e1;
@@ -229,7 +229,7 @@
     bottom: -7px;
     width: 14px;
     height: 14px;
-    background: var(--ed-primary);
+    /* background: var(--ed-primary); */
     border: 2px solid #fff;
     border-radius: 3px;
     cursor: nwse-resize;

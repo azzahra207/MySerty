@@ -437,6 +437,279 @@
             .topbar-profile > .fa-chevron-down { display: none; }
             .topbar-breadcrumb { display: none; }
         }
+        /* ===== DARK MODE ===== */
+[data-bs-theme="dark"] {
+    --sidebar-bg: #1e293b;
+    --sidebar-border: #334155;
+    --sidebar-text: #94a3b8;
+    --sidebar-text-active: #60a5fa;
+    --sidebar-hover-bg: #334155;
+    --sidebar-active-bg: #1e3a5f;
+}
+
+[data-bs-theme="dark"] body {
+    background: #0f172a;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .sidebar {
+    background: var(--sidebar-bg);
+    border-right-color: var(--sidebar-border);
+}
+
+[data-bs-theme="dark"] .sidebar-brand,
+[data-bs-theme="dark"] .sidebar-footer {
+    border-color: var(--sidebar-border);
+}
+
+[data-bs-theme="dark"] .sidebar-logo {
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .sidebar-collapse-btn,
+[data-bs-theme="dark"] .sidebar-close-btn {
+    background: #334155;
+    color: #60a5fa;
+}
+[data-bs-theme="dark"] .sidebar-collapse-btn:hover,
+[data-bs-theme="dark"] .sidebar-close-btn:hover {
+    background: #475569;
+}
+
+[data-bs-theme="dark"] .sidebar-link {
+    color: var(--sidebar-text);
+}
+[data-bs-theme="dark"] .sidebar-link:hover {
+    background: var(--sidebar-hover-bg);
+    color: var(--sidebar-text-active);
+}
+[data-bs-theme="dark"] .sidebar-item.active > .sidebar-link {
+    background: var(--sidebar-active-bg);
+    color: var(--sidebar-text-active);
+}
+
+[data-bs-theme="dark"] .sidebar-submenu li a {
+    color: #94a3b8;
+}
+[data-bs-theme="dark"] .sidebar-submenu li a:hover {
+    background: var(--sidebar-hover-bg);
+    color: var(--sidebar-text-active);
+}
+
+[data-bs-theme="dark"] .sidebar-user-name {
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] .sidebar-user-role {
+    color: #64748b;
+}
+
+[data-bs-theme="dark"] .topbar {
+    background: rgba(30, 41, 59, 0.85);
+    border-bottom-color: var(--sidebar-border);
+}
+[data-bs-theme="dark"] .topbar-title {
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] .topbar-breadcrumb {
+    color: #64748b;
+}
+[data-bs-theme="dark"] .topbar-breadcrumb a {
+    color: #94a3b8;
+}
+[data-bs-theme="dark"] .topbar-icon-btn {
+    color: #94a3b8;
+}
+[data-bs-theme="dark"] .topbar-icon-btn:hover {
+    background: #334155;
+    color: #60a5fa;
+}
+[data-bs-theme="dark"] .topbar-profile:hover {
+    background: #334155;
+    border-color: var(--sidebar-border);
+}
+[data-bs-theme="dark"] .topbar-profile-name {
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .card {
+    background: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .topbar-mobile-toggle {
+    color: #60a5fa;
+}
+[data-bs-theme="dark"] .topbar-mobile-toggle:hover {
+    background: #334155;
+}
+
+/* Switch label di dark mode */
+[data-bs-theme="dark"] .form-check-label {
+    color: #e2e8f0 !important;
+}
+
+/* ===== PROFILE DROPDOWN ===== */
+.topbar-profile-wrapper {
+    position: relative;
+}
+
+.topbar-profile {
+    background: transparent;
+    border: 1px solid transparent;
+    font-family: inherit;
+}
+
+.profile-chevron {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-left: 4px;
+    transition: transform 0.2s;
+}
+
+.topbar-profile-wrapper.open .profile-chevron {
+    transform: rotate(180deg);
+}
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 260px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+    padding: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+    z-index: 1200;
+}
+
+.topbar-profile-wrapper.open .profile-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.profile-dropdown-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 10px 12px;
+}
+
+.profile-dropdown-user {
+    min-width: 0;
+}
+
+.profile-dropdown-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1e2a3e;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-dropdown-email {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.profile-dropdown-divider {
+    height: 1px;
+    background: #f1f5f9;
+    margin: 4px 6px;
+}
+
+.profile-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #475569;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+}
+
+.profile-dropdown-item:hover {
+    background: #f0f9f4;
+    color: #1d46ce;
+}
+
+.profile-dropdown-item.danger {
+    color: #dc2626;
+}
+
+.profile-dropdown-item.danger:hover {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.profile-dropdown-item i {
+    width: 16px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* Dark mode */
+[data-bs-theme="dark"] .profile-dropdown {
+    background: #1e293b;
+    border-color: #334155;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+}
+
+[data-bs-theme="dark"] .profile-dropdown-name {
+    color: #e2e8f0;
+}
+
+[data-bs-theme="dark"] .profile-dropdown-email {
+    color: #64748b;
+}
+
+[data-bs-theme="dark"] .profile-dropdown-divider {
+    background: #334155;
+}
+
+[data-bs-theme="dark"] .profile-dropdown-item {
+    color: #cbd5e1;
+}
+
+[data-bs-theme="dark"] .profile-dropdown-item:hover {
+    background: #334155;
+    color: #60a5fa;
+}
+
+[data-bs-theme="dark"] .profile-dropdown-item.danger {
+    color: #f87171;
+}
+
+[data-bs-theme="dark"] .profile-dropdown-item.danger:hover {
+    background: #3f1d1d;
+    color: #fca5a5;
+}
+
+/* Di mobile, sesuaikan posisi dropdown */
+@media (max-width: 576px) {
+    .profile-dropdown {
+        width: 220px;
+    }
+}
     </style>
 
     @stack('styles')
@@ -496,12 +769,12 @@
                     </ul>
                 </li>
 
-                <li class="sidebar-item {{ request()->is('users*') ? 'active' : '' }}">
+                {{-- <li class="sidebar-item {{ request()->is('users*') ? 'active' : '' }}">
                     <a href="/users" class="sidebar-link" data-tooltip="Pengguna">
                         <i class="fas fa-users"></i>
                         <span>Pengguna</span>
                     </a>
-                </li>
+                </li> --}}
 
                 <li class="sidebar-item {{ request()->is('pengaturan*') ? 'active' : '' }}">
                     <a href="/pengaturan" class="sidebar-link" data-tooltip="Pengaturan">
@@ -527,11 +800,21 @@
         </nav>
         <div class="sidebar-footer">
             <div class="sidebar-user">
-                <div class="sidebar-avatar">A</div>
+                <div class="sidebar-avatar">
+    @auth
+    @if(auth()->user()->foto)
+        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
+    @else
+        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+    @endif
+    @endauth
+</div>
+                @auth
                 <div class="sidebar-user-info">
-                    <div class="sidebar-user-name">Admin</div>
-                    <div class="sidebar-user-role">Owner</div>
+                    <div class="sidebar-user-name">{{auth()->user()->name}}</div>
+                    <div class="sidebar-user-role">{!!'@'!!}{{auth()->user()->username}}</div>
                 </div>
+                @endauth
             </div>
         </div>
     </aside>
@@ -553,6 +836,12 @@
             </div>
 
             <div class="topbar-right">
+                 <div class="mx-3 form-check form-switch d-flex align-items-center gap-2">
+    <input class="form-check-input" type="checkbox" role="switch" id="themeSwitcher">
+    <label class="form-check-label text-body mb-0" for="themeSwitcher" id="themeLabel">
+        <i class="fas fa-sun"></i> <span>light</span>
+    </label>
+</div>
                 <button class="topbar-icon-btn" title="Notifikasi">
                     <i class="far fa-bell"></i>
                     <span class="badge-dot"></span>
@@ -561,14 +850,60 @@
                     <i class="far fa-question-circle"></i>
                 </button>
                 @if(auth()->check())
-                <div class="topbar-profile">
-                    <div class="sidebar-avatar">A</div>
-                    <div class="topbar-profile-info">
-                        <div class="topbar-profile-name">{{auth()->user()->name}}</div>
-                    </div>
-                    <i class="fas fa-chevron-down" style="font-size:0.7rem;color:#94a3b8;margin-left:4px;"></i>
-                </div>
-                @endif
+<div class="topbar-profile-wrapper">
+    <button type="button" class="topbar-profile" id="profileDropdownBtn" aria-haspopup="true" aria-expanded="false">
+<div class="sidebar-avatar">
+    @auth
+    @if(auth()->user()->foto)
+        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
+    @else
+        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+    @endif
+    @endauth
+</div>        <div class="topbar-profile-info">
+            <div class="topbar-profile-name">{{ auth()->user()->name }}</div>
+        </div>
+        <i class="fas fa-chevron-down profile-chevron"></i>
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+        <div class="profile-dropdown-header">
+<div class="sidebar-avatar">
+    @auth
+    @if(auth()->user()->foto)
+        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
+    @else
+        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+    @endif
+    @endauth
+</div>   
+        @auth         
+            <div class="profile-dropdown-user">
+                <div class="profile-dropdown-name">{{ auth()->user()->name }}</div>
+                <div class="profile-dropdown-email">{{ auth()->user()->email }}</div>
+            </div>
+            @endauth
+        </div>
+        <div class="profile-dropdown-divider"></div>
+        <a href="{{ url('/pengaturan') }}" class="profile-dropdown-item">
+            <i class="fas fa-user"></i>
+            <span>Profil</span>
+        </a>
+        <form action="{{ url('/logout') }}" method="POST" class="m-0">
+            @csrf
+            <button type="submit" class="profile-dropdown-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+        <div class="profile-dropdown-divider"></div>
+        <button type="button" class="profile-dropdown-item danger" id="btnDeleteAccount">
+            <i class="fas fa-trash-alt"></i>
+            <span>Hapus Akun</span>
+        </button>
+    </div>
+</div>
+@endif
             </div>
         </div>
 
@@ -664,6 +999,104 @@
         document.querySelectorAll('.sidebar-link:not(.has-submenu), .sidebar-submenu a').forEach(link => {
             link.addEventListener('click', () => { if (isMobile()) closeSidebar(); });
         });
+        // ===== THEME SWITCHER =====
+(function initTheme() {
+    const htmlEl  = document.documentElement;
+    const cb      = document.getElementById('themeSwitcher');
+    const labelEl = document.getElementById('themeLabel');
+
+    if (!cb || !labelEl) return;
+
+    const applyTheme = (theme) => {
+        htmlEl.setAttribute('data-bs-theme', theme);
+        cb.checked = (theme === 'dark');
+        labelEl.innerHTML = theme === 'dark'
+            ? '<i class="fas fa-moon"></i> <span>dark</span>'
+            : '<i class="fas fa-sun"></i> <span>light</span>';
+        localStorage.setItem('theme', theme);
+    };
+
+    // Restore tema dari localStorage saat load
+    const saved = localStorage.getItem('theme') || 'light';
+    applyTheme(saved);
+
+    // Listener saat toggle diklik
+    cb.addEventListener('change', () => {
+        applyTheme(cb.checked ? 'dark' : 'light');
+    });
+})();
+
+// ===== PROFILE DROPDOWN =====
+(function initProfileDropdown() {
+    const wrapper = document.querySelector('.topbar-profile-wrapper');
+    const btn     = document.getElementById('profileDropdownBtn');
+    if (!wrapper || !btn) return;
+
+    const toggle = (open) => {
+        wrapper.classList.toggle('open', open);
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggle(!wrapper.classList.contains('open'));
+    });
+
+    // Klik di luar -> tutup
+    document.addEventListener('click', (e) => {
+        if (!wrapper.contains(e.target)) toggle(false);
+    });
+
+    // Escape -> tutup
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') toggle(false);
+    });
+})();
+
+// ===== HAPUS AKUN =====
+(function initDeleteAccount() {
+    const btn = document.getElementById('btnDeleteAccount');
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+        document.querySelector('.topbar-profile-wrapper')?.classList.remove('open');
+
+        Swal.fire({
+            title: 'Hapus akun?',
+            html: 'Akun <b>tidak dapat dikembalikan</b> setelah dihapus. Semua data terkait akan hilang.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, hapus akun',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#dc2626',
+            cancelButtonColor: '#64748b',
+            reverseButtons: true,
+            focusCancel: true,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Buat form dinamis untuk POST ke route hapus akun
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = "{{ url('/hapus-akun') }}"; // sesuaikan route Anda
+
+                const csrf = document.createElement('input');
+                csrf.type = 'hidden';
+                csrf.name = '_token';
+                csrf.value = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+                const method = document.createElement('input');
+                method.type = 'hidden';
+                method.name = '_method';
+                method.value = 'DELETE';
+
+                form.appendChild(csrf);
+                form.appendChild(method);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        });
+    });
+})();
     </script>
 
     @stack('scripts')

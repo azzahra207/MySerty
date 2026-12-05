@@ -1,433 +1,637 @@
-<?php
+<div class="row">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="mb-3">Form Ajuan Perizinan Menginap Mandiri</h6>
+                <small class="text-danger d-block mb-2">* Semua isian form wajib diisi.</small>
+                <div class="mb-3">
+                    <label class="form-label">Nama Kegiatan <span class="text-danger">*</span></label>
+                    <input class="form-control" name="nama_kegiatan" required type="text"
+                        value="{{ old('nama_kegiatan', $ajuan->nama_kegiatan ?? '') }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Tujuan Kegiatan <span class="text-danger">*</span></label>
+                    <input class="form-control" name="tujuan_kegiatan" required type="text"
+                        value="{{ old('tujuan_kegiatan', $ajuan->tujuan_kegiatan ?? '') }}">
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tanggal Berangkat <span class="text-danger">*</span></label>
+                        <input class="form-control flatpickr" id="tanggal_berangkat" name="tanggal_berangkat"
+                            required type="text"
+                            value="{{ old('tanggal_berangkat', isset($ajuan) ? \Carbon\Carbon::parse($ajuan->tanggal_berangkat)->format('Y-m-d H:i') : '') }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Tanggal Kembali <span class="text-danger">*</span></label>
+                        <input class="form-control flatpickr" id="tanggal_kembali" name="tanggal_kembali" required type="text"
+                            value="{{ old('tanggal_kembali', isset($ajuan) ? \Carbon\Carbon::parse($ajuan->tanggal_kembali)->format('Y-m-d H:i') : '') }}">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Alamat <span class="text-danger">*</span></label>
+                    <textarea class="form-control" name="alamat_tujuan" required>{{ old('alamat_tujuan', $ajuan->alamat_tujuan ?? '') }}</textarea>
+                </div>
 
-use App\Http\Controllers\AdminController;
-use App\Http\Controllers\AjuanCutiKampusController;
-use App\Http\Controllers\AjuanCutiSemesterController;
-use App\Http\Controllers\AjuanExtendController;
-use App\Http\Controllers\AjuanMandiriController;
-use App\Http\Controllers\AjuanUrgentController;
-use App\Http\Controllers\AjuanTanggalKembaliController;
-use App\Http\Controllers\DashboardMahasiswaController;
-use App\Http\Controllers\DashboardPengasuhController;
-use App\Http\Controllers\DashboardAdminController;
-use App\Http\Controllers\DashboardSuperAdminController;
-use App\Http\Controllers\DashboardPengelolaController;
-use App\Http\Controllers\DashboardFrontdeskController;
-use App\Http\Controllers\DashboardOccupancyController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProvinceController;
-use App\Http\Controllers\CityController;
-use App\Http\Controllers\CampusController;
-use App\Http\Controllers\DistrictController;
-use App\Http\Controllers\FrontdeskController;
-use App\Http\Controllers\JurusanController;
-use App\Http\Controllers\PengasuhController;
-use App\Http\Controllers\PengelolaController;
-use App\Http\Controllers\SuperAdminController;
-use App\Http\Controllers\VillageController;
-use App\Http\Controllers\MahasiswaController;
-use App\Http\Controllers\PengasuhMahasiswaController;
-use Illuminate\Support\Facades\Route;
+                {{-- ===== LOKASI TUJUAN ===== --}}
+                <div class="mb-2">
+                    <label class="form-label fw-semibold">Lokasi Tujuan <span class="text-danger">*</span></label>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Provinsi <span class="text-danger">*</span></label>
+                        <select class="form-control select2-wilayah" id="sel_province" name="province_code" required>
+                            <option value="">-- Pilih Provinsi --</option>
+                            @if (old('province_code', $ajuan->province_code ?? ''))
+                                <option selected value="{{ old('province_code', $ajuan->province_code ?? '') }}">
+                                    {{ isset($ajuan) && $ajuan->province ? $ajuan->province->name : old('province_code') }}
+                                </option>
+                            @endif
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Kota / Kabupaten <span class="text-danger">*</span></label>
+                        <select class="form-control select2-wilayah" disabled id="sel_city" name="city_code" required>
+                            <option value="">-- Pilih Kota --</option>
+                            @if (old('city_code', $ajuan->city_code ?? ''))
+                                <option selected value="{{ old('city_code', $ajuan->city_code ?? '') }}">
+                                    {{ isset($ajuan) && $ajuan->city ? $ajuan->city->name : old('city_code') }}
+                                </option>
+                            @endif
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Kecamatan <span class="text-danger">*</span></label>
+                        <select class="form-control select2-wilayah" disabled id="sel_district" name="district_code" required>
+                            <option value="">-- Pilih Kecamatan --</option>
+                            @if (old('district_code', $ajuan->district_code ?? ''))
+                                <option selected value="{{ old('district_code', $ajuan->district_code ?? '') }}">
+                                    {{ isset($ajuan) && $ajuan->district ? $ajuan->district->name : old('district_code') }}
+                                </option>
+                            @endif
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Kelurahan / Desa <span class="text-danger">*</span></label>
+                        <select class="form-control select2-wilayah" disabled id="sel_village" name="village_code" required>
+                            <option value="">-- Pilih Kelurahan --</option>
+                            @if (old('village_code', $ajuan->village_code ?? ''))
+                                <option selected value="{{ old('village_code', $ajuan->village_code ?? '') }}">
+                                    {{ isset($ajuan) && $ajuan->village ? $ajuan->village->name : old('village_code') }}
+                                </option>
+                            @endif
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Kendaraan <span class="text-danger">*</span></label>
+                        <select class="form-control" name="kendaraan" required>
+                            <option value="">-- Pilih --</option>
+                            <option @if (old('kendaraan', $ajuan->kendaraan ?? '') == 'umum') selected @endif value="umum">Umum</option>
+                            <option @if (old('kendaraan', $ajuan->kendaraan ?? '') == 'mandiri') selected @endif value="mandiri">Mandiri</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Contact Person Keluarga <span class="text-muted">(Nama - Nomor
+                                HP)</span> <span class="text-danger">*</span></label>
+                        <input class="form-control" name="contact_person" placeholder="Widodo - 01234556" type="text"
+                            value="{{ old('contact_person', $ajuan->contact_person ?? '') }}" required>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label">SPTJM (PDF, max 2MB) <span class="text-danger">*</span></label>
+                        <input class="form-control mb-2" name="sptjm" type="file" @if (!isset($ajuan) || !$ajuan->sptjm) required @endif>
+                        <div class="">
+                            @if (isset($ajuan) && $ajuan->sptjm)
+                                <div class="d-inline-block mb-2 me-2"
+                                    onclick="viewFile('{{ asset('storage/' . $ajuan->sptjm) }}', '{{ $ajuan->sptjm }}', 'SPTJM'); return false;"
+                                    style="cursor: pointer;">
+                                    <span class="badge bg-success file-badge" title="Klik untuk melihat file">
+                                        <i class="ri-file-pdf-line"></i> SPTJM
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Dokumen Tambahan (PDF/Image, max 2MB)</label>
+                    <input accept="image/*,.pdf" class="form-control mb-2" name="additional_document" type="file">
+                    @if (isset($ajuan) && $ajuan->additional_document)
+                        <div class="d-inline-block mb-2 me-2"
+                            onclick="viewFile('{{ asset('storage/' . $ajuan->additional_document) }}', '{{ $ajuan->additional_document }}', 'Dokumen Tambahan'); return false;"
+                            style="cursor: pointer;">
+                            <span
+                                class="badge {{ strpos($ajuan->additional_document, '.pdf') !== false ? 'bg-danger' : 'bg-warning text-dark' }} file-badge"
+                                title="Klik untuk melihat file">
+                                <i class="ri-{{ strpos($ajuan->additional_document, '.pdf') !== false ? 'file-pdf-line' : 'image-line' }}"></i>
+                                Dokumen Tambahan
+                            </span>
+                        </div>
+                    @endif
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Tiket / Kendaraan Transportasi (PDF/Image, max 2MB) <span class="text-danger">*</span></label>
+                    <input accept=".pdf,.jpg,.jpeg,.png" class="form-control mb-2 @error('transportation_document') is-invalid @enderror"
+                        name="transportation_document" @required(!isset($ajuan) || !$ajuan->transportation_document) type="file">
+                    @error('transportation_document')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    @if (isset($ajuan) && $ajuan->transportation_document)
+                        <div class="d-inline-block mb-2 me-2"
+                            onclick="viewFile('{{ asset('storage/' . $ajuan->transportation_document) }}', '{{ $ajuan->transportation_document }}', 'Dokumen Transportasi'); return false;"
+                            style="cursor: pointer;">
+                            <span
+                                class="badge {{ strpos($ajuan->transportation_document, '.pdf') !== false ? 'bg-danger' : 'bg-warning text-dark' }} file-badge"
+                                title="Klik untuk melihat file">
+                                <i class="ri-{{ strpos($ajuan->transportation_document, '.pdf') !== false ? 'file-pdf-line' : 'image-line' }}"></i>
+                                Dokumen Transportasi
+                            </span>
+                        </div>
+                    @endif
+                </div>
+                <div class="mb-3">
+                    <h6 class="mb-2">Rundown <span class="text-danger">*</span></h6>
+                    <div class="table-responsive">
+                        <table class="table-bordered table-sm table">
+                            <thead>
+                                <tr>
+                                    <th>Nama Kegiatan</th>
+                                    <th>Tanggal Mulai</th>
+                                    <th>Tanggal Selesai</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rundowns">
+                                @if (old('rundowns'))
+                                    @foreach (old('rundowns') as $index => $r)
+                                        @if (!empty($r['name']) && !empty($r['start_time']) && !empty($r['end_time']))
+                                            <tr class="rundown-row">
+                                                <td><input class="form-control form-control-sm"
+                                                        name="rundowns[{{ $index }}][name]"
+                                                    placeholder="Nama kegiatan" value="{{ $r['name'] ?? '' }}" required>
+                                                </td>
+                                                <td><input class="form-control form-control-sm flatpickr"
+                                                        name="rundowns[{{ $index }}][start_time]"
+                                                    value="{{ $r['start_time'] ?? '' }}" required></td>
+                                                <td><input class="form-control form-control-sm flatpickr"
+                                                        name="rundowns[{{ $index }}][end_time]"
+                                                    value="{{ $r['end_time'] ?? '' }}" required></td>
+                                                <td class="text-center"><button
+                                                        class="btn btn-sm btn-danger remove-row"
+                                                        type="button">Hapus</button></td>
+                                            </tr>
+                                        @endif
+                                    @endforeach
+                                @endif
+                                @if (isset($ajuan))
+                                    @foreach ($ajuan->rundowns as $index => $r)
+                                        <tr class="rundown-row">
+                                            <td><input class="form-control form-control-sm"
+                                                    name="rundowns[{{ $index }}][name]"
+                                                placeholder="Nama kegiatan" value="{{ $r->name }}" required></td>
+                                            <td><input class="form-control form-control-sm flatpickr"
+                                                    name="rundowns[{{ $index }}][start_time]"
+                                                value="{{ \Carbon\Carbon::parse($r->start_time)->format('Y-m-d H:i') }}" required>
+                                            </td>
+                                            <td><input class="form-control form-control-sm flatpickr"
+                                                    name="rundowns[{{ $index }}][end_time]"
+                                                value="{{ \Carbon\Carbon::parse($r->end_time)->format('Y-m-d H:i') }}" required>
+                                            </td>
+                                            <td class="text-center"><button class="btn btn-sm btn-danger remove-row"
+                                                    type="button">Hapus</button></td>
+                                        </tr>
+                                    @endforeach
+                                @endif
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="d-grid">
+                    <button class="btn btn-primary" type="submit">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body">
 
-Route::put('/ajuan/{type}/{id}/tanggal-kembali', [AjuanTanggalKembaliController::class, 'update'])
-    ->middleware(['auth', 'role:pengasuh'])
-    ->name('ajuan.tanggal-kembali.update');
+                <h6 class="mb-3">Tambah Rundown</h6>
+                @php
+                    $rundownMinDate = isset($ajuan) && $ajuan->tanggal_berangkat
+                        ? \Carbon\Carbon::parse($ajuan->tanggal_berangkat)->format('Y-m-d')
+                        : null;
+                    $rundownMaxDate = isset($ajuan) && $ajuan->tanggal_kembali
+                        ? \Carbon\Carbon::parse($ajuan->tanggal_kembali)->format('Y-m-d')
+                        : null;
+                @endphp
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal Mulai</label>
+                            <input class="form-control flatpickr" id="rundown_start_time"
+                            required type="text"
+                            value="{{ old('tanggal_berangkat', isset($ajuan) ? \Carbon\Carbon::parse($ajuan->tanggal_berangkat)->format('Y-m-d H:i') : '') }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Tanggal Selesai</label>
+                            <input class="form-control flatpickr" id="rundown_end_time"
+                                placeholder="Pilih tanggal selesai" type="text">
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nama Kegiatan</label>
+                    <input class="form-control" id="rundown_name" placeholder="Masukkan nama kegiatan"
+                        type="text">
+                </div>
+                <div class="d-grid">
+                    <button class="btn btn-secondary" id="add-rundown" type="button">Tambah Rundown</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
-Route::get('/', function () {
-    if (!auth()->check()) {
-        return redirect()->route('login');
+
+
+@push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
+
+    <style>
+        .file-badge {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-weight: 500;
+        }
+
+        .file-badge:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .file-badge i {
+            margin-right: 0.5rem;
+        }
+
+        /* Select2 custom styling agar match Bootstrap */
+        .select2-container--default .select2-selection--single {
+            height: calc(1.5em + 0.75rem + 2px);
+            padding: 0.375rem 0.75rem;
+            font-size: 0.875rem;
+            border: 1px solid #ced4da;
+            border-radius: 0.375rem;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 1.5;
+            color: #212529;
+            padding: 0;
+        }
+
+        .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: calc(1.5em + 0.75rem + 2px);
+        }
+
+        .select2-container {
+            width: 100% !important;
+        }
+    </style>
+@endpush
+
+@push('script')
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+   <script>
+    document.addEventListener('DOMContentLoaded', function() {
+    // ===== URL API Wilayah =====
+    const WILAYAH_URL = {
+        provinces: '{{ route('api.wilayah.provinces') }}',
+        cities: '{{ url('api/wilayah/cities') }}',
+        districts: '{{ url('api/wilayah/districts') }}',
+        villages: '{{ url('api/wilayah/villages') }}',
+    };
+
+    // Pre-fill nilai saat edit (jika sudah ada nilai)
+    const INIT_PROVINCE = '{{ old('province_code', $ajuan->province_code ?? '') }}';
+    const INIT_CITY = '{{ old('city_code', $ajuan->city_code ?? '') }}';
+    const INIT_DISTRICT = '{{ old('district_code', $ajuan->district_code ?? '') }}';
+    const INIT_VILLAGE = '{{ old('village_code', $ajuan->village_code ?? '') }}';
+    
+    // Helper: populate select lalu aktifkan
+    function populateSelect(selectEl, data, selectedCode) {
+        selectEl.empty().append('<option value="">-- Pilih --</option>');
+        data.forEach(function(item) {
+            const opt = new Option(item.name, item.code, false, item.code == selectedCode);
+            selectEl.append(opt);
+        });
+        selectEl.prop('disabled', false).trigger('change.select2');
     }
 
-    $role = auth()->user()->role ?? null;
-    if ($role === 'superadmin') {
-        return redirect()->route('dashboard.superadmin');
+    // Helper: reset & kunci select
+    function resetSelect(selectEl, placeholder) {
+        selectEl.empty().append('<option value="">' + placeholder + '</option>');
+        selectEl.prop('disabled', true).trigger('change.select2');
     }
 
-    if ($role === 'admin') {
-        return redirect()->route('dashboard.admin');
-    }
+    // ===== INISIALISASI FLATPICKR REALTIME =====
+    const input_tgl_berangkat = document.getElementById('tanggal_berangkat');
+    const input_tgl_kembali = document.getElementById('tanggal_kembali');
+    const tgl_start_rundown = document.getElementById('rundown_start_time');
+    const tgl_end_rundown = document.getElementById('rundown_end_time');
 
-    if ($role === 'mahasiswa') {
-        return redirect()->route('dashboard.mahasiswa');
-    }
+    const waktuState = {
+        berangkat: input_tgl_berangkat.value,
+        kembali: input_tgl_kembali.value,
+        rundownStart: tgl_start_rundown.value,
+        rundownEnd: tgl_end_rundown.value
+    };
 
-    if ($role === 'pengasuh') {
-        return redirect()->route('dashboard.pengasuh');
-    }
+    var minDateValue = null;
+    @if(isset($ajuan))
+        var today = new Date('{{ \Carbon\Carbon::parse($ajuan->tanggal_ajuan)->format('Y-m-d') }}');
+    @else
+        var today = new Date();
+    @endif
+    today.setDate(today.getDate() + 3);
+    minDateValue = today.toISOString().slice(0, 10);
 
-    if ($role === 'pengelola') {
-        return redirect()->route('dashboard.pengelola');
-    }
+        function getMaxKembaliDate(berangkatDate) {
+            if (!berangkatDate) return null;
+            const d = new Date(berangkatDate);
+            if (isNaN(d.getTime())) return null;
+            d.setDate(d.getDate() + 2);
+            d.setHours(23, 59, 59, 999);
+            return d;
+        }
+    const fpBerangkat = flatpickr(input_tgl_berangkat, {
+    enableTime: true,
+    dateFormat: 'Y-m-d H:i',
+    minDate: minDateValue,
+    onChange: function(selectedDates, dateStr) {
+        waktuState.berangkat = dateStr;
+        const maxKembali = getMaxKembaliDate(selectedDates[0] || dateStr);
 
-    if ($role === 'frontdesk') {
-        return redirect()->route('dashboard.frontdesk');
-    }
+        // Update batas min & max tanggal kembali secara realtime
+        fpKembali.set('minDate', dateStr || minDateValue);
+        fpKembali.set('maxDate', maxKembali);
+        fpRundownStart.set('minDate', dateStr || minDateValue);
 
-    return redirect()->route('dashboard');
+        // Reset tanggal kembali jika lebih awal dari berangkat atau melewati hari ke-3
+        if (waktuState.kembali) {
+            const tglKembaliObj = new Date(waktuState.kembali);
+            if (waktuState.kembali < dateStr || (maxKembali && tglKembaliObj > maxKembali)) {
+                fpKembali.clear();
+                waktuState.kembali = '';
+            }
+        }
+    }
 });
 
-Route::get('/dashboard', function () {
-    // Redirect berdasarkan role
-    $role = auth()->user()?->role;
-    if ($role === 'mahasiswa') {
-        return redirect()->route('dashboard.mahasiswa');
+const fpKembali = flatpickr(input_tgl_kembali, {
+    enableTime: true,
+    dateFormat: 'Y-m-d H:i',
+    minDate: input_tgl_berangkat.value || minDateValue,
+    maxDate: getMaxKembaliDate(input_tgl_berangkat.value),
+    onChange: function(selectedDates, dateStr) {
+        waktuState.kembali = dateStr;
+
+        fpRundownStart.set('maxDate', dateStr || null);
+        fpRundownEnd.set('maxDate', dateStr || null);
     }
-    if ($role === 'pengasuh') {
-        return redirect()->route('dashboard.pengasuh');
+});
+    const fpRundownStart = flatpickr(tgl_start_rundown, {
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i',
+        minDate: input_tgl_berangkat.value || minDateValue,
+        maxDate: input_tgl_kembali.value || null,
+        onChange: function(selectedDates, dateStr) {
+            waktuState.rundownStart = dateStr;
+            
+            fpRundownEnd.set('minDate', dateStr || input_tgl_berangkat.value || minDateValue);
+            
+            if (waktuState.rundownEnd && waktuState.rundownEnd < dateStr) {
+                fpRundownEnd.clear();
+                waktuState.rundownEnd = '';
+            }
+        }
+    });
+
+    const fpRundownEnd = flatpickr(tgl_end_rundown, {
+        enableTime: true,
+        dateFormat: 'Y-m-d H:i',
+        minDate: tgl_start_rundown.value || input_tgl_berangkat.value || minDateValue,
+        maxDate: input_tgl_kembali.value || null,
+        onChange: function(selectedDates, dateStr) {
+            waktuState.rundownEnd = dateStr;
+        }
+    });
+
+    function initTableFlatpickr() {
+        flatpickr('#rundowns .flatpickr', {
+            enableTime: true,
+            dateFormat: 'Y-m-d H:i',
+            minDate: waktuState.berangkat || minDateValue,
+            maxDate: waktuState.kembali || null
+        });
     }
-    if ($role === 'admin') {
-        return redirect()->route('dashboard.admin');
+    // Panggil saat halaman dimuat (untuk data edit / old input)
+    initTableFlatpickr();
+
+    // ===== SELECT2 WILAYAH =====
+    $('.select2-wilayah').select2({
+        placeholder: '-- Pilih --',
+        allowClear: true
+    });
+
+    const $prov = $('#sel_province');
+    const $city = $('#sel_city');
+    const $dist = $('#sel_district');
+    const $vill = $('#sel_village');
+
+    $.getJSON(WILAYAH_URL.provinces, function(data) {
+        populateSelect($prov, data, INIT_PROVINCE);
+
+        if (INIT_PROVINCE) {
+            $.getJSON(WILAYAH_URL.cities + '/' + INIT_PROVINCE, function(cities) {
+                populateSelect($city, cities, INIT_CITY);
+
+                if (INIT_CITY) {
+                    $.getJSON(WILAYAH_URL.districts + '/' + INIT_CITY, function(districts) {
+                        populateSelect($dist, districts, INIT_DISTRICT);
+
+                        if (INIT_DISTRICT) {
+                            $.getJSON(WILAYAH_URL.villages + '/' + INIT_DISTRICT, function(villages) {
+                                populateSelect($vill, villages, INIT_VILLAGE);
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    });
+
+    $prov.on('change', function() {
+        const code = $(this).val();
+        resetSelect($city, '-- Pilih Kota --');
+        resetSelect($dist, '-- Pilih Kecamatan --');
+        resetSelect($vill, '-- Pilih Kelurahan --');
+        if (!code) return;
+        $.getJSON(WILAYAH_URL.cities + '/' + code, function(data) {
+            populateSelect($city, data, '');
+        });
+    });
+
+    $city.on('change', function() {
+        const code = $(this).val();
+        resetSelect($dist, '-- Pilih Kecamatan --');
+        resetSelect($vill, '-- Pilih Kelurahan --');
+        if (!code) return;
+        $.getJSON(WILAYAH_URL.districts + '/' + code, function(data) {
+            populateSelect($dist, data, '');
+        });
+    });
+
+    $dist.on('change', function() {
+        const code = $(this).val();
+        resetSelect($vill, '-- Pilih Kelurahan --');
+        if (!code) return;
+        $.getJSON(WILAYAH_URL.villages + '/' + code, function(data) {
+            populateSelect($vill, data, '');
+        });
+    });
+
+    // ===== TAMBAH & HAPUS RUNDOWN =====
+    const addBtn = document.getElementById('add-rundown');
+    if (addBtn) {
+        addBtn.addEventListener('click', function() {
+            // 1. AMBIL NILAI DULU SEBELUM DI-CLEAR
+            const name = document.getElementById('rundown_name').value.trim();
+            const startTime = document.getElementById('rundown_start_time').value.trim();
+            const endTime = document.getElementById('rundown_end_time').value.trim();
+
+            if (!name || !startTime || !endTime) {
+                alert('Mohon isi semua field (Nama Kegiatan, Tanggal Mulai, Tanggal Selesai)');
+                return;
+            }
+
+            let tbody = document.getElementById('rundowns');
+            let rowIndex = tbody.querySelectorAll('.rundown-row').length;
+            let tr = document.createElement('tr');
+            tr.className = 'rundown-row';
+
+            // Column 1: Nama Kegiatan
+            let td1 = document.createElement('td');
+            let input1 = document.createElement('input');
+            input1.type = 'text';
+            input1.className = 'form-control form-control-sm';
+            input1.name = 'rundowns[' + rowIndex + '][name]';
+            input1.value = name;
+            input1.required = true;
+            td1.appendChild(input1);
+            tr.appendChild(td1);
+
+            // Column 2: Tanggal Mulai
+            let td2 = document.createElement('td');
+            let input2 = document.createElement('input');
+            input2.type = 'text';
+            input2.className = 'form-control form-control-sm flatpickr';
+            input2.name = 'rundowns[' + rowIndex + '][start_time]';
+            input2.value = startTime;
+            input2.required = true;
+            td2.appendChild(input2);
+            tr.appendChild(td2);
+
+            // Column 3: Tanggal Selesai
+            let td3 = document.createElement('td');
+            let input3 = document.createElement('input');
+            input3.type = 'text';
+            input3.className = 'form-control form-control-sm flatpickr';
+            input3.name = 'rundowns[' + rowIndex + '][end_time]';
+            input3.value = endTime;
+            input3.required = true;
+            td3.appendChild(input3);
+            tr.appendChild(td3);
+
+            // Column 4: Aksi
+            let td4 = document.createElement('td');
+            td4.className = 'text-center';
+            let btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn btn-sm btn-danger remove-row';
+            btn.textContent = 'Hapus';
+            td4.appendChild(btn);
+            tr.appendChild(td4);
+
+            tbody.appendChild(tr);
+
+            // 2. BARU CLEAR FORM SETELAH BARIS DITAMBAHKAN
+            document.getElementById('rundown_name').value = '';
+            fpRundownStart.clear();
+            fpRundownEnd.clear();
+            waktuState.rundownStart = '';
+            waktuState.rundownEnd = '';
+
+            // 3. REINITIALIZE FLATPICKR HANYA UNTUK TABEL
+            initTableFlatpickr();
+        });
     }
-    if ($role === 'superadmin') {
-        return redirect()->route('dashboard.superadmin');
+
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('remove-row')) {
+            e.target.closest('.rundown-row').remove();
+        }
+    });
+
+    const formEl = document.querySelector('#rundowns')?.closest('form');
+    if (formEl) {
+        formEl.addEventListener('submit', function(e) {
+            const totalRundown = document.querySelectorAll('#rundowns .rundown-row').length;
+            if (totalRundown === 0) {
+                e.preventDefault();
+                alert('Minimal 1 rundown wajib ditambahkan.');
+            }
+        });
     }
-    if ($role === 'pengelola') {
-        return redirect()->route('dashboard.pengelola');
-    }
-    if ($role === 'frontdesk') {
-        return redirect()->route('dashboard.frontdesk');
-    }
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
 
-// Role-specific dashboards
-Route::get('/dashboard/admin', [DashboardAdminController::class, 'index'])
-    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk'])
-    ->name('dashboard.admin');
-Route::get('/dashboard/admin/chart-data', [DashboardAdminController::class, 'chartData'])
-    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk'])
-    ->name('dashboard.admin.chart-data');
-// Mark an active cuti as 'keluar' (finished)
-Route::post('/dashboard/admin/keluar-cuti', [DashboardAdminController::class, 'keluarCuti'])
-    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk,pengasuh'])
-    ->name('dashboard.admin.keluar-cuti');
+    // ===== VIEW FILE MODAL =====
+    window.viewFile = function(fileUrl, filePath, label) {
+        const fileExtension = filePath.split('.').pop().toLowerCase();
+        const modal = new bootstrap.Modal(document.getElementById('fileViewModal'));
+        const viewContent = document.getElementById('fileViewContent');
 
-Route::post('/dashboard/admin/masuk-cuti', [DashboardAdminController::class, 'masukCuti'])
-    ->middleware(['auth', 'role:admin,superadmin,pengelola,frontdesk,pengasuh'])
-    ->name('dashboard.admin.masuk-cuti');
+        viewContent.innerHTML = '';
 
-Route::get('/dashboard/superadmin', [DashboardAdminController::class, 'index'])
-    ->middleware(['auth', 'role:superadmin'])
-    ->name('dashboard.superadmin');
+        if (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(fileExtension)) {
+            const img = document.createElement('img');
+            img.src = fileUrl;
+            img.style.maxWidth = '100%';
+            img.style.height = 'auto';
+            viewContent.appendChild(img);
+        } else if (fileExtension === 'pdf') {
+            const iframe = document.createElement('iframe');
+            iframe.src = fileUrl;
+            iframe.style.width = '100%';
+            iframe.style.height = '500px';
+            iframe.style.border = 'none';
+            viewContent.appendChild(iframe);
+        } else {
+            viewContent.innerHTML =
+                '<p class="text-danger">Tipe file tidak didukung untuk preview. <a href="' + fileUrl +
+                '" target="_blank" class="btn btn-sm btn-primary">Download file</a></p>';
+        }
 
-Route::get('/dashboard/pengelola', [DashboardAdminController::class, 'index'])
-    ->middleware(['auth', 'role:pengelola'])
-    ->name('dashboard.pengelola');
-
-Route::get('/dashboard/frontdesk', [DashboardAdminController::class, 'index'])
-    ->middleware(['auth', 'role:frontdesk'])
-    ->name('dashboard.frontdesk');
-
-Route::middleware(['auth', 'role:pengelola,frontdesk,pengasuh,admin,superadmin'])
-    ->prefix('dashboard/keberadaan')
-    ->name('dashboard.occupancy.')
-    ->group(function () {
-        Route::get('/mahasiswa-asrama/export', [DashboardOccupancyController::class, 'exportDorm'])
-            ->name('dorm.export');
-        Route::get('/mahasiswa-izin/export', [DashboardOccupancyController::class, 'exportLeave'])
-            ->name('leave.export');
-        Route::get('/{status}', [DashboardOccupancyController::class, 'index'])
-            ->whereIn('status', ['asrama', 'izin'])
-            ->name('index');
-    });
-
-// Mahasiswa Dashboard
-Route::get('/dashboard/mahasiswa', [DashboardMahasiswaController::class, 'index'])
-    ->middleware(['auth', 'role:mahasiswa'])
-    ->name('dashboard.mahasiswa');
-
-Route::get('/dashboard/mahasiswa/chart-data', [DashboardMahasiswaController::class, 'chartData'])
-    ->middleware(['auth', 'role:mahasiswa'])
-    ->name('dashboard.mahasiswa.chart-data');
-
-// Pengasuh Dashboard
-Route::get('/dashboard/pengasuh', [DashboardPengasuhController::class, 'index'])
-    ->middleware(['auth', 'role:pengasuh'])
-    ->name('dashboard.pengasuh');
-
-Route::get('/dashboard/pengasuh/chart-data', [DashboardPengasuhController::class, 'chartData'])
-    ->middleware(['auth', 'role:pengasuh'])
-    ->name('dashboard.pengasuh.chart-data');
-
-Route::post('/dashboard/pengasuh/masuk-cuti', [DashboardPengasuhController::class, 'masukCuti'])
-    ->middleware(['auth', 'role:pengasuh'])
-    ->name('dashboard.pengasuh.masuk-cuti');
-
-Route::get('/dashboard/pengasuh/mahasiswa-asuh', [DashboardPengasuhController::class, 'mahasiswaAsuh'])
-    ->middleware(['auth', 'role:pengasuh'])
-    ->name('dashboard.pengasuh.mahasiswa-asuh');
-
-Route::get('/dashboard/pengasuh/mahasiswa-asuh/export', [DashboardPengasuhController::class, 'exportMahasiswaAsuh'])
-    ->middleware(['auth', 'role:pengasuh'])
-    ->name('dashboard.pengasuh.mahasiswa-asuh.export');
-
-//wilayah routes (restricted to `admin` and `superadmin`)
-Route::middleware(['auth', 'role:admin,superadmin'])->group(function () {
-    // Province Routes
-    Route::prefix('provinces')->name('provinces.')->group(function () {
-        Route::get('/', [ProvinceController::class, 'index'])->name('index');
-        Route::post('/', [ProvinceController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [ProvinceController::class, 'getProvince'])->name('get');
-        Route::put('/{id}', [ProvinceController::class, 'update'])->name('update');
-        Route::delete('/{id}', [ProvinceController::class, 'destroy'])->name('destroy');
-        Route::get('/export/excel', [ProvinceController::class, 'export'])->name('export');
-        Route::post('/import/excel', [ProvinceController::class, 'import'])->name('import');
-        Route::get('/download/template', [ProvinceController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    // City Routes
-    Route::prefix('cities')->name('cities.')->group(function () {
-        Route::get('/', [CityController::class, 'index'])->name('index');
-        Route::post('/', [CityController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [CityController::class, 'getCity'])->name('get');
-        Route::put('/{id}', [CityController::class, 'update'])->name('update');
-        Route::delete('/{id}', [CityController::class, 'destroy'])->name('destroy');
-        Route::get('/export/excel', [CityController::class, 'export'])->name('export');
-        Route::post('/import/excel', [CityController::class, 'import'])->name('import');
-        Route::get('/download/template', [CityController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    // District Routes
-    Route::prefix('districts')->name('districts.')->group(function () {
-        Route::get('/', [DistrictController::class, 'index'])->name('index');
-        Route::post('/', [DistrictController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [DistrictController::class, 'getDistrict'])->name('get');
-        Route::put('/{id}', [DistrictController::class, 'update'])->name('update');
-        Route::delete('/{id}', [DistrictController::class, 'destroy'])->name('destroy');
-        Route::get('/export/excel', [DistrictController::class, 'export'])->name('export');
-        Route::post('/import/excel', [DistrictController::class, 'import'])->name('import');
-        Route::get('/download/template', [DistrictController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    // Village Routes
-    Route::prefix('villages')->name('villages.')->group(function () {
-        Route::get('/', [VillageController::class, 'index'])->name('index');
-        Route::post('/', [VillageController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [VillageController::class, 'getVillage'])->name('get');
-        Route::put('/{id}', [VillageController::class, 'update'])->name('update');
-        Route::delete('/{id}', [VillageController::class, 'destroy'])->name('destroy');
-        Route::get('/export/excel', [VillageController::class, 'export'])->name('export');
-        Route::post('/import/excel', [VillageController::class, 'import'])->name('import');
-        Route::get('/download/template', [VillageController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    // Campus Routes
-    Route::prefix('campuses')->name('campuses.')->group(function () {
-        Route::get('/', [CampusController::class, 'index'])->name('index');
-        Route::post('/', [CampusController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [CampusController::class, 'getCampus'])->name('get');
-        Route::put('/{id}', [CampusController::class, 'update'])->name('update');
-        Route::delete('/{id}', [CampusController::class, 'destroy'])->name('destroy');
-        Route::get('/export/excel', [CampusController::class, 'export'])->name('export');
-        Route::post('/import/excel', [CampusController::class, 'import'])->name('import');
-        Route::get('/download/template', [CampusController::class, 'downloadTemplate'])->name('download.template');
-    });
-    // Jurusan Routes
-    Route::prefix('jurusans')->name('jurusans.')->group(function () {
-        Route::get('/', [JurusanController::class, 'index'])->name('index');
-        Route::post('/', [JurusanController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [JurusanController::class, 'getJurusan'])->name('get');
-        Route::put('/{id}', [JurusanController::class, 'update'])->name('update');
-        Route::delete('/{id}', [JurusanController::class, 'destroy'])->name('destroy');
-        Route::get('/export/excel', [JurusanController::class, 'export'])->name('export');
-        Route::post('/import/excel', [JurusanController::class, 'import'])->name('import');
-        Route::get('/download/template', [JurusanController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    // Pengasuh Routes
-    Route::prefix('pengasuhs')->name('pengasuhs.')->group(function () {
-        Route::get('/', [PengasuhController::class, 'index'])->name('index');
-        Route::post('/', [PengasuhController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [PengasuhController::class, 'getPengasuh'])->name('get');
-        Route::put('/{id}', [PengasuhController::class, 'update'])->name('update');
-        Route::delete('/{id}', [PengasuhController::class, 'destroy'])->name('destroy');
-        Route::post('/bulk-delete', [PengasuhController::class, 'bulkDelete'])->name('bulk-delete');
-        Route::get('/export/excel', [PengasuhController::class, 'export'])->name('export');
-        Route::post('/import/excel', [PengasuhController::class, 'import'])->name('import');
-        Route::get('/download/template', [PengasuhController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    // Admin Routes
-    Route::prefix('admins')->name('admins.')->group(function () {
-        Route::get('/', [AdminController::class, 'index'])->name('index');
-        Route::post('/', [AdminController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [AdminController::class, 'getAdmin'])->name('get');
-        Route::put('/{id}', [AdminController::class, 'update'])->name('update');
-        Route::delete('/{id}', [AdminController::class, 'destroy'])->name('destroy');
-        Route::post('/bulk-delete', [AdminController::class, 'bulkDelete'])->name('bulk-delete');
-        Route::get('/export/excel', [AdminController::class, 'export'])->name('export');
-        Route::post('/import/excel', [AdminController::class, 'import'])->name('import');
-        Route::get('/download/template', [AdminController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    // Mahasiswa Routes
-    Route::prefix('mahasiswas')->name('mahasiswas.')->group(function () {
-        Route::get('/', [MahasiswaController::class, 'index'])->name('index');
-        Route::get('/create', [MahasiswaController::class, 'create'])->name('create');
-        Route::post('/', [MahasiswaController::class, 'store'])->name('store');
-        Route::get('/{id}/edit', [MahasiswaController::class, 'edit'])->name('edit');
-        Route::get('/{id}/get', [MahasiswaController::class, 'getMahasiswa'])->name('get');
-        Route::put('/{id}', [MahasiswaController::class, 'update'])->name('update');
-        Route::delete('/{id}', [MahasiswaController::class, 'destroy'])->name('destroy');
-        Route::post('/bulk-delete', [MahasiswaController::class, 'bulkDelete'])->name('bulk-delete');
-        Route::get('/export/excel', [MahasiswaController::class, 'export'])->name('export');
-        Route::post('/import/excel', [MahasiswaController::class, 'import'])->name('import');
-        Route::get('/download/template', [MahasiswaController::class, 'downloadTemplate'])->name('download.template');
-    });
-    //pengelola routes
-    Route::prefix('pengelolas')->name('pengelolas.')->group(function () {
-        Route::get('/', [PengelolaController::class, 'index'])->name('index');
-        Route::post('/', [PengelolaController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [PengelolaController::class, 'getPengelola'])->name('get');
-        Route::put('/{id}', [PengelolaController::class, 'update'])->name('update');
-        Route::delete('/{id}', [PengelolaController::class, 'destroy'])->name('destroy');
-        Route::post('/bulk-delete', [PengelolaController::class, 'bulkDelete'])->name('bulk-delete');
-        Route::get('/export/excel', [PengelolaController::class, 'export'])->name('export');
-        Route::post('/import/excel', [PengelolaController::class, 'import'])->name('import');
-        Route::get('/download/template', [PengelolaController::class, 'downloadTemplate'])->name('download.template');
-    });
-
-    Route::prefix('frontdesks')->name('frontdesks.')->group(function () {
-        Route::get('/', [FrontdeskController::class, 'index'])->name('index');
-        Route::post('/', [FrontdeskController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [FrontdeskController::class, 'getFrontdesk'])->name('get');
-        Route::put('/{id}', [FrontdeskController::class, 'update'])->name('update');
-        Route::delete('/{id}', [FrontdeskController::class, 'destroy'])->name('destroy');
-        Route::post('/bulk-delete', [FrontdeskController::class, 'bulkDelete'])->name('bulk-delete');
-        Route::get('/export/excel', [FrontdeskController::class, 'export'])->name('export');
-        Route::post('/import/excel', [FrontdeskController::class, 'import'])->name('import');
-        Route::get('/download/template', [FrontdeskController::class, 'downloadTemplate'])->name('download.template');
-    });
-    Route::prefix('superadmins')->name('superadmins.')->group(function () {
-        Route::get('/', [SuperAdminController::class, 'index'])->name('index');
-        Route::post('/', [SuperAdminController::class, 'store'])->name('store');
-        Route::get('/{id}/get', [SuperAdminController::class, 'getSuperadmin'])->name('get');
-        Route::put('/{id}', [SuperAdminController::class, 'update'])->name('update');
-        Route::delete('/{id}', [SuperAdminController::class, 'destroy'])->name('destroy');
-        Route::post('/bulk-delete', [SuperAdminController::class, 'bulkDelete'])->name('bulk-delete');
-        Route::get('/export/excel', [SuperAdminController::class, 'export'])->name('export');
-        Route::post('/import/excel', [SuperAdminController::class, 'import'])->name('import');
-        Route::get('/download/template', [SuperAdminController::class, 'downloadTemplate'])->name('download.template');
-    });
+        document.getElementById('fileViewModalLabel').textContent = label;
+        modal.show();
+    };
 });
-
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    // My Account Routes
-    Route::get('/my-account', [ProfileController::class, 'myAccount'])->name('profile.my-account');
-    Route::put('/my-account', [ProfileController::class, 'updateAccount'])->name('profile.update-account');
-    Route::put('/my-account/social-media', [ProfileController::class, 'updateSocialMedia'])->name('profile.update-social-media');
-
-    // Reset Password Routes
-    Route::get('/reset-password', [ProfileController::class, 'resetPasswordForm'])->name('profile.reset-password-form');
-    Route::post('/reset-password', [App\Http\Controllers\Auth\PasswordController::class, 'update'])->name('password.update');
-});
-
-require __DIR__ . '/auth.php';
-
-// API Wilayah (cascading select — accessible oleh semua role yang login)
-Route::middleware('auth')->prefix('api/wilayah')->name('api.wilayah.')->group(function () {
-    Route::get('/provinces',             [ProvinceController::class, 'apiList'])->name('provinces');
-    Route::get('/cities/{provinceCode}', [CityController::class, 'apiByProvince'])->name('cities');
-    Route::get('/districts/{cityCode}',  [DistrictController::class, 'apiByCity'])->name('districts');
-    Route::get('/villages/{districtCode}', [VillageController::class, 'apiByDistrict'])->name('villages');
-
-    // Endpoint by ID (untuk cascading select di form yang diakses semua role)
-    Route::get('/cities-by-province/{provinceId}',   [CityController::class, 'apiByProvinceId'])->name('cities.by.province');
-    Route::get('/districts-by-city/{cityId}',         [DistrictController::class, 'apiByCityId'])->name('districts.by.city');
-    Route::get('/villages-by-district/{districtId}',  [VillageController::class, 'apiByDistrictId'])->name('villages.by.district');
-});
-
-// API Jurusan by Campus (accessible oleh semua role yang login)
-Route::middleware('auth')->get('/api/jurusans-by-campus/{campusId}', [JurusanController::class, 'apiByCampus'])->name('api.jurusans.by.campus');
-
-// Plotting pengasuh <-> mahasiswa (restricted to admin & superadmin)
-Route::middleware(['auth', 'role:admin,superadmin'])->prefix('pengasuh-mahasiswas')->name('pengasuh-mahasiswas.')->group(function () {
-    Route::get('/', [PengasuhMahasiswaController::class, 'index'])->name('index');
-    Route::get('/list', [PengasuhMahasiswaController::class, 'list'])->name('list');
-    Route::get('/unassigned', [PengasuhMahasiswaController::class, 'unassigned'])->name('unassigned');
-    Route::get('/export/excel', [PengasuhMahasiswaController::class, 'export'])->name('export');
-    Route::post('/import/excel', [PengasuhMahasiswaController::class, 'import'])->name('import');
-    Route::get('/download/template', [PengasuhMahasiswaController::class, 'downloadTemplate'])->name('download.template');
-    Route::post('/', [PengasuhMahasiswaController::class, 'store'])->name('store');
-    Route::delete('/{id}', [PengasuhMahasiswaController::class, 'destroy'])->name('destroy');
-});
-
-// Ajuan Cuti Keagamaan
-use App\Http\Controllers\CutiKeagamaanController;
-
-Route::middleware(['auth'])->prefix('ajuan-cuti-keagamaan')->name('ajuan-cuti-keagamaan.')->group(function () {
-    Route::get('/', [CutiKeagamaanController::class, 'index'])->name('index');
-    Route::get('/export', [CutiKeagamaanController::class, 'export'])->name('export');
-    Route::get('/create', [CutiKeagamaanController::class, 'create'])->middleware('role:mahasiswa')->name('create');
-    Route::post('/', [CutiKeagamaanController::class, 'store'])->middleware('role:mahasiswa')->name('store');
-    Route::get('/{id}', [CutiKeagamaanController::class, 'show'])->name('show');
-    Route::get('/{id}/edit', [CutiKeagamaanController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
-    Route::put('/{id}', [CutiKeagamaanController::class, 'update'])->middleware('role:mahasiswa')->name('update');
-    Route::delete('/{id}', [CutiKeagamaanController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
-    Route::post('/{id}/verify', [CutiKeagamaanController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
-    Route::get('/{id}/persetujuan', [CutiKeagamaanController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
-});
-Route::middleware(['auth'])->prefix('ajuan-cuti-urgent')->name('ajuan-cuti-urgent.')->group(function () {
-    Route::get('/', [AjuanUrgentController::class, 'index'])->name('index');
-    Route::get('/export', [AjuanUrgentController::class, 'export'])->name('export');
-    Route::get('/create', [AjuanUrgentController::class, 'create'])->middleware('role:pengasuh')->name('create');
-    Route::post('/', [AjuanUrgentController::class, 'store'])->middleware('role:pengasuh')->name('store');
-    Route::get('/{id}', [AjuanUrgentController::class, 'show'])->name('show');
-    Route::get('/{id}/edit', [AjuanUrgentController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
-    Route::put('/{id}', [AjuanUrgentController::class, 'update'])->middleware('role:mahasiswa')->name('update');
-    Route::delete('/{id}', [AjuanUrgentController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
-    Route::post('/{id}/verify', [AjuanUrgentController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
-    Route::get('/{id}/persetujuan', [AjuanUrgentController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
-});
-Route::middleware(['auth'])->prefix('ajuan-cuti-extend')->name('ajuan-cuti-extend.')->group(function () {
-    Route::get('/', [AjuanExtendController::class, 'index'])->name('index');
-    Route::get('/export', [AjuanExtendController::class, 'export'])->name('export');
-    Route::get('/create', [AjuanExtendController::class, 'create'])->middleware('role:pengasuh')->name('create');
-    Route::post('/', [AjuanExtendController::class, 'store'])->middleware('role:pengasuh')->name('store');
-    Route::get('/{id}', [AjuanExtendController::class, 'show'])->name('show');
-    Route::get('/{id}/edit', [AjuanExtendController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
-    Route::put('/{id}', [AjuanExtendController::class, 'update'])->middleware('role:mahasiswa')->name('update');
-    Route::delete('/{id}', [AjuanExtendController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
-    Route::post('/{id}/verify', [AjuanExtendController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
-    Route::get('/{id}/persetujuan', [AjuanExtendController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
-});
-Route::middleware(['auth'])->prefix('ajuan-cuti-kampus')->name('ajuan-cuti-kampus.')->group(function () {
-    Route::get('/', [AjuanCutiKampusController::class, 'index'])->name('index');
-    Route::get('/export', [AjuanCutiKampusController::class, 'export'])->name('export');
-    Route::get('/create', [AjuanCutiKampusController::class, 'create'])->middleware('role:mahasiswa')->name('create');
-    Route::post('/', [AjuanCutiKampusController::class, 'store'])->middleware('role:mahasiswa')->name('store');
-    Route::get('/{id}', [AjuanCutiKampusController::class, 'show'])->name('show');
-    Route::get('/{id}/edit', [AjuanCutiKampusController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
-    Route::put('/{id}', [AjuanCutiKampusController::class, 'update'])->middleware('role:mahasiswa')->name('update');
-    Route::delete('/{id}', [AjuanCutiKampusController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
-    Route::post('/{id}/verify', [AjuanCutiKampusController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
-    Route::get('/{id}/persetujuan', [AjuanCutiKampusController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
-});
-Route::middleware(['auth'])->prefix('ajuan-cuti-semester')->name('ajuan-cuti-semester.')->group(function () {
-    Route::get('/', [AjuanCutiSemesterController::class, 'index'])->name('index');
-    Route::get('/export', [AjuanCutiSemesterController::class, 'export'])->name('export');
-    Route::get('/create', [AjuanCutiSemesterController::class, 'create'])->middleware('role:mahasiswa')->name('create');
-    Route::post('/', [AjuanCutiSemesterController::class, 'store'])->middleware('role:mahasiswa')->name('store');
-    Route::get('/{id}', [AjuanCutiSemesterController::class, 'show'])->name('show');
-    Route::get('/{id}/edit', [AjuanCutiSemesterController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
-    Route::put('/{id}', [AjuanCutiSemesterController::class, 'update'])->middleware('role:mahasiswa')->name('update');
-    Route::delete('/{id}', [AjuanCutiSemesterController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
-    Route::post('/{id}/verify', [AjuanCutiSemesterController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
-    Route::get('/{id}/persetujuan', [AjuanCutiSemesterController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
-});
-Route::middleware(['auth'])->prefix('ajuan-cuti-mandiri')->name('ajuan-cuti-mandiri.')->group(function () {
-    Route::get('/', [AjuanMandiriController::class, 'index'])->name('index');
-    Route::get('/export', [AjuanMandiriController::class, 'export'])->name('export');
-    Route::get('/create', [AjuanMandiriController::class, 'create'])->middleware('role:mahasiswa')->name('create');
-    Route::post('/', [AjuanMandiriController::class, 'store'])->middleware('role:mahasiswa')->name('store');
-    Route::get('/{id}', [AjuanMandiriController::class, 'show'])->name('show');
-    Route::get('/{id}/edit', [AjuanMandiriController::class, 'edit'])->middleware('role:mahasiswa')->name('edit');
-    Route::put('/{id}', [AjuanMandiriController::class, 'update'])->middleware('role:mahasiswa')->name('update');
-    Route::delete('/{id}', [AjuanMandiriController::class, 'destroy'])->middleware('role:mahasiswa')->name('destroy');
-    Route::post('/{id}/verify', [AjuanMandiriController::class, 'verify'])->middleware('role:pengasuh,admin,pengelola')->name('verify');
-    Route::get('/{id}/persetujuan', [AjuanMandiriController::class, 'persetujuan'])->middleware('role:pengasuh,admin,pengelola,mahasiswa')->name('persetujuan');
-});
+   </script>
+@endpush
