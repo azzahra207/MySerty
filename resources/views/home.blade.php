@@ -44,10 +44,10 @@
 
 @php
     $rincian = [
-        'Desain template'  => 'Dibuat sendiri lewat editor visual',
-        'Data peserta'     => 'Sertifikat dibuat otomatis untuk setiap peserta',
+        'Desain template'  => 'Dibuat sendiri lewat editor visual (teks, gambar, QR code)',
+        'Data peserta'     => 'Import dari CSV dengan template otomatis untuk generate massal',
         'Nomor sertifikat' => 'Berurutan otomatis, format {no}/{kode}/{tahun}',
-        'Halaman publik'   => 'Peserta mencari, melihat preview, dan mengunduh sendiri',
+        'Ekspor oleh admin' => 'Sertifikat dikelola & diekspor oleh admin (bukan halaman publik peserta)',
         'Penyimpanan'      => 'Template dan file sertifikat disimpan di server sendiri',
     ];
     $contohSertifikat = [
@@ -56,7 +56,7 @@
         ['nama' => 'Rina Hapsari', 'nomor' => '062/HMIF/2026', 'gambar' => 'sertifikat-tosca.png'],
     ];
     $faq = [
-        'Bagaimana peserta mendapatkan sertifikatnya?'    => 'Lewat halaman publik: peserta mencari namanya, melihat preview, lalu mengunduh.',
+        'Bagaimana peserta mendapatkan sertifikatnya?'    => 'Admin atau panitia yang mengelola dan mengekspor sertifikat dari panel admin (satuan maupun massal/ZIP), lalu membagikannya kepada peserta.',
         'Apakah desainnya harus dibuat di aplikasi lain?' => 'Tidak harus. Template bisa dibuat langsung di editor visual MySerti.',
         'Di mana file sertifikat disimpan?'               => 'Template dan file sertifikat disimpan di server pribadi, datanya dikelola lewat database.',
         'Bagaimana panitia lain bergabung?'               => 'Bagikan kode organisasi, lalu anggota memasukkannya di menu Join Organisasi.',
@@ -73,8 +73,7 @@
             Membuat sertifikat secara efisien dan massal
         </h1>
         <p class="fs-5 text-secondary mx-auto mb-5" style="max-width:780px">
-            Buat template di editor visual, buat sertifikat otomatis dari data peserta,
-            lalu peserta mengunduh sertifikatnya sendiri lewat halaman publik.
+            Buat template di editor visual, buat sertifikat otomatis dari data peserta.
         </p>
         <div class="row align-items-center g-3">
             <div class="col-sm-4 order-2 order-sm-1">
@@ -109,29 +108,56 @@
         @endforeach
     </div>
 
-    {{-- Halaman publik --}}
-    <h2 class="fs-2 fw-bold mb-2" style="color:#1e2a3e">Halaman publik untuk peserta</h2>
-    <p class="mb-4">Peserta tidak perlu menunggu dikirimi file. Cukup cari nama, lihat preview, lalu unduh.</p>
-    <div class="card mb-5">
-        <input type="text" class="form-control rounded-pill bg-light mb-4" placeholder="Cari nama atau nomor sertifikat...">
+    {{-- Contoh hasil sertifikat (dikelola admin) --}}
+    <h2 class="fs-2 fw-bold mb-2" style="color:#1e2a3e">Contoh hasil sertifikat yang dikelola admin</h2>
+    <p class="mb-4">Seluruh sertifikat diproses, dicek, dan diekspor langsung oleh admin/panitia (format gambar atau ZIP) sebelum dibagikan ke peserta.</p>
+    <div class="card mb-5" style="border:1px solid #e5cf86;">
         <div class="row g-3">
             @foreach($contohSertifikat as $s)
                 <div class="col-md-4">
-                    <div class="bg-white rounded-3 p-3 h-100" style="border:1px solid #e5cf86">
-                        <div class="d-flex gap-3 mb-3">
-                            <img src="{{ asset('images/home/' . $s['gambar']) }}" alt="Sertifikat {{ $s['nama'] }}" style="width:42%">
+                    <div class="rounded-3 p-3 h-100 d-flex flex-column" style="background:#fffaf0; border:1px solid #e5cf86;">
+                        <div class="d-flex gap-3 mb-3 align-items-center">
+                            <img src="{{ asset('images/home/' . $s['gambar']) }}" alt="Sertifikat {{ $s['nama'] }}" class="rounded" style="width:42%; border:1px solid #e5cf86;">
                             <div>
                                 <div class="fw-bold" style="color:#1e2a3e">{{ $s['nama'] }}</div>
-                                <small style="color:#8a6d1a">{{ $s['nomor'] }}</small>
+                                <small class="d-block" style="color:#8a6d1a">{{ $s['nomor'] }}</small>
+                                <span class="badge rounded-pill mt-2" style="background:#1e2a3e; color:#e5bc62; font-size:0.7rem;">PNG / ZIP</span>
                             </div>
                         </div>
-                        <div class="d-flex gap-3">
-                            <a href="#" class="btn btn-outline-secondary w-50">Preview</a>
-                            <a href="#" class="btn btn-emas fw-bold w-50">Unduh PDF</a>
-                        </div>
+                        <button type="button"
+                                class="btn btn-emas fw-bold w-100 mt-auto btn-preview-sertifikat"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalPreviewSertifikat"
+                                data-nama="{{ $s['nama'] }}"
+                                data-nomor="{{ $s['nomor'] }}"
+                                data-gambar="{{ asset('images/home/' . $s['gambar']) }}">
+                            <i class="bi bi-eye me-1"></i> Preview
+                        </button>
                     </div>
                 </div>
             @endforeach
+        </div>
+    </div>
+
+    {{-- Modal Preview Sertifikat --}}
+    <div class="modal fade modal-tema" id="modalPreviewSertifikat" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title mb-0" id="previewNama">Preview Sertifikat</h5>
+                        <small id="previewNomor" style="color:#8a6d1a;"></small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body text-center" style="background:#faf7f0;">
+                    <img id="previewGambar" src="" alt="Preview Sertifikat" class="img-fluid rounded shadow-sm" style="border:1px solid #e5cf86; max-height:70vh;">
+                </div>
+                <div class="modal-footer justify-content-between">
+                    <small class="text-muted"><i class="bi bi-shield-check me-1" style="color:#8a6d1a;"></i>Contoh hasil — file asli diekspor oleh admin/panitia.</small>
+                    <button type="button" class="btn btn-navy btn-sm px-3" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -148,3 +174,23 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const modal = document.getElementById('modalPreviewSertifikat');
+    if (!modal) return;
+
+    modal.addEventListener('show.bs.modal', function (event) {
+        const btn = event.relatedTarget;
+        if (!btn) return;
+
+        document.getElementById('previewNama').textContent = btn.getAttribute('data-nama') || 'Preview Sertifikat';
+        document.getElementById('previewNomor').textContent = btn.getAttribute('data-nomor') || '';
+        const img = document.getElementById('previewGambar');
+        img.src = btn.getAttribute('data-gambar') || '';
+        img.alt = 'Sertifikat ' + (btn.getAttribute('data-nama') || '');
+    });
+});
+</script>
+@endpush
