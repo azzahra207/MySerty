@@ -12,12 +12,15 @@
 }
 
 .ed {
-    --ed-line: #e2e8f0;
-    --ed-primary: #2c7a4d;
-    --ed-sel: #e8f5ee;
+    --ed-line: #e5cf86;
+    --ed-primary: #1e2a3e;
+    --ed-gold: #e5bc62;
+    --ed-gold-hover: #d9ab4c;
+    --ed-sel: #fdf3dc;
     display: flex;
     flex-direction: column;
     background: #fff;
+    color: #1e2a3e;
     font-size: 14px;
     height: calc(100vh - var(--topbar-height));
     height: calc(100dvh - var(--topbar-height));
@@ -30,7 +33,57 @@
     align-items: center;
     gap: 8px;
     padding: 0 14px;
+    background: #fffaf0;
     border-bottom: 1px solid var(--ed-line);
+}
+
+#saveBtn {
+    background: var(--ed-gold);
+    border-color: var(--ed-gold);
+    color: #1e2a3e;
+    font-weight: 600;
+}
+#saveBtn:hover {
+    background: var(--ed-gold-hover);
+    border-color: var(--ed-gold-hover);
+    color: #1e2a3e;
+}
+
+#exportBtn {
+    background: var(--ed-primary);
+    border-color: var(--ed-primary);
+    color: #fff;
+    font-weight: 600;
+}
+#exportBtn:hover {
+    background: #2c3e58;
+    border-color: #2c3e58;
+}
+
+#addTextBtn {
+    background: var(--ed-primary);
+    border-color: var(--ed-primary);
+    color: var(--ed-gold);
+    font-weight: 600;
+}
+#addTextBtn:hover {
+    background: #2c3e58;
+    border-color: #2c3e58;
+    color: var(--ed-gold);
+}
+
+#addImgBtn,
+#addQrBtn {
+    background: #fffaf0;
+    border-color: var(--ed-line);
+    color: #1e2a3e;
+    font-weight: 600;
+}
+#addImgBtn:hover,
+#addQrBtn:hover {
+    background: var(--ed-sel);
+    border-color: var(--ed-gold);
+    color: #1e2a3e;
 }
 
 #pname {
@@ -69,8 +122,8 @@
 
 .ed-left .nav-link.active {
     color: var(--ed-primary);
-    border-bottom-color: var(--ed-primary);
-    background: none;
+    border-bottom-color: var(--ed-gold);
+    background: #fffaf0;
 }
 
 .ed-pane {
@@ -84,15 +137,15 @@
 }
 
 .fi.active {
-    border-color: var(--ed-primary) !important;
+    border-color: var(--ed-gold) !important;
     background: var(--ed-sel) !important;
     color: #1e2a3e !important;
 }
 
 .chip {
-    border: 1px solid #cbd5e1;
-    background: #f1f5f9;
-    color: #334155;
+    border: 1px solid var(--ed-line);
+    background: #fffaf0;
+    color: #8a6d1a;
     border-radius: 99px;
     padding: 1px 9px;
     font-size: 12px;
@@ -107,7 +160,8 @@
 .dtable th {
     position: sticky;
     top: 0;
-    background: #f8fafc;
+    background: #fffaf0;
+    color: #1e2a3e;
     white-space: nowrap;
 }
 
@@ -138,7 +192,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: #e9edf2;
+    background: #f3ede0;
 }
 
 .ed-tool {
@@ -147,7 +201,7 @@
     gap: 8px;
     padding: 6px 14px;
     border-bottom: 1px solid var(--ed-line);
-    background: #f8fafc;
+    background: #fffaf0;
     font-size: 13px;
 }
 
@@ -183,11 +237,11 @@
 }
 
 .fld:hover {
-    outline-color: #86c5a0;
+    outline-color: var(--ed-gold);
 }
 
 .fld.on {
-    outline: 2px dashed var(--ed-primary);
+    outline: 2px dashed var(--ed-gold);
 }
 
 .fld .in {
@@ -229,8 +283,8 @@
     bottom: -7px;
     width: 14px;
     height: 14px;
-    background: var(--ed-primary);
-    border: 2px solid #fff;
+    background: var(--ed-gold);
+    border: 2px solid var(--ed-primary);
     border-radius: 3px;
     cursor: nwse-resize;
 }
@@ -345,6 +399,90 @@
         padding: 12px;
     }
 }
+
+/* ===== MODE GELAP EDITOR ===== */
+[data-bs-theme="dark"] .ed {
+    --ed-line: #2a3952;
+    --ed-primary: #e5bc62;
+    --ed-sel: #22324c;
+    background: #162235;
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] .ed-bar,
+[data-bs-theme="dark"] .ed-tool {
+    background: #141e2e;
+    border-color: #2a3952;
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] .ed-left {
+    background: #162235;
+    border-color: #2a3952;
+}
+[data-bs-theme="dark"] .ed-left .nav-link {
+    color: #9fb0c8;
+}
+[data-bs-theme="dark"] .ed-left .nav-link.active {
+    background: #1c293f;
+    color: #e5bc62;
+    border-bottom-color: #e5bc62;
+}
+[data-bs-theme="dark"] .ed-center {
+    background: #0e1623;
+}
+[data-bs-theme="dark"] #pname {
+    background: transparent;
+    color: #f8fafc;
+}
+[data-bs-theme="dark"] #exportBtn {
+    background: #253652;
+    border-color: #3c5174;
+    color: #f8fafc;
+}
+[data-bs-theme="dark"] .fi.active {
+    background: #22324c !important;
+    border-color: #e5bc62 !important;
+    color: #f8fafc !important;
+}
+[data-bs-theme="dark"] .chip {
+    background: #1c293f;
+    border-color: #324461;
+    color: #e5bc62;
+}
+[data-bs-theme="dark"] .dtable th {
+    background: #1c293f;
+    color: #e5bc62;
+}
+[data-bs-theme="dark"] .dtable tr.on td {
+    background: #22324c;
+}
+[data-bs-theme="dark"] .ed .form-control,
+[data-bs-theme="dark"] .ed .form-select {
+    background-color: #0f1724;
+    color: #f1f5f9;
+    border-color: #324461;
+}
+[data-bs-theme="dark"] .ed .btn-light {
+    background-color: #1c293f;
+    border-color: #324461 !important;
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] #addTextBtn {
+    background: #e5bc62;
+    border-color: #e5bc62;
+    color: #1e2a3e;
+}
+[data-bs-theme="dark"] #addImgBtn,
+[data-bs-theme="dark"] #addQrBtn {
+    background: #1c293f;
+    border-color: rgba(229, 188, 98, 0.45);
+    color: #e5bc62;
+}
+[data-bs-theme="dark"] #addImgBtn:hover,
+[data-bs-theme="dark"] #addQrBtn:hover {
+    background: #22324c;
+    border-color: #e5bc62;
+    color: #f8fafc;
+}
 </style>
 @endpush
 
@@ -357,11 +495,19 @@
         <input id="pname" class="form-control form-control-sm" aria-label="Judul sertifikat" value="{{ $project['name'] }}">
         <span id="status" class="small text-muted text-nowrap hide-sm"></span>
         <span class="flex-grow-1"></span>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Riwayat edit">
+            <button type="button" class="btn btn-light border" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+            <button type="button" class="btn btn-light border" id="redoBtn" title="Redo (Ctrl+Y)" disabled>
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+        </div>
         <button type="button" class="btn btn-light border btn-sm" id="bgBtn">
             <i class="bi bi-image me-1"></i><span class="hide-sm">Ganti background</span>
         </button>
         <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp" hidden>
-        <button type="button" class="btn btn-success btn-sm" id="saveBtn">
+        <button type="button" class="btn btn-success btn-sm" id="saveBtn" title="Simpan (Ctrl+S)">
             <i class="fas fa-save"></i> Simpan
         </button>
         <button type="button" class="btn btn-primary btn-sm" id="exportBtn">
@@ -732,9 +878,105 @@ window.__ED__ = {
         s.className = 'small text-nowrap hide-sm ' + (cls || 'text-muted');
     }
 
+    /* ---------- undo / redo (frontend history) ---------- */
+    const MAX_HIST = 50;
+    const hist = { past: [], future: [], restoring: false, timer: null, last: null };
+
+    function snapshotState() {
+        return JSON.stringify({
+            fields: S.fields,
+            rows: S.rows,
+            bg: S.bg,
+            bgData: S.bgData,
+            w: S.w,
+            h: S.h,
+            sel: S.sel,
+        });
+    }
+
+    function updateHistBtns() {
+        const u = $('undoBtn'), r = $('redoBtn');
+        if (u) u.disabled = hist.past.length === 0;
+        if (r) r.disabled = hist.future.length === 0;
+    }
+
+    function commitHist() {
+        if (hist.restoring) return;
+        const snap = snapshotState();
+        if (snap === hist.last) return;
+        if (hist.last !== null) {
+            hist.past.push(hist.last);
+            if (hist.past.length > MAX_HIST) hist.past.shift();
+            hist.future = [];
+        }
+        hist.last = snap;
+        updateHistBtns();
+    }
+
+    function scheduleHist() {
+        if (hist.restoring) return;
+        clearTimeout(hist.timer);
+        hist.timer = setTimeout(commitHist, 250);
+    }
+
+    function applySnapshot(snap) {
+        const st = JSON.parse(snap);
+        hist.restoring = true;
+        S.fields = st.fields;
+        S.rows = st.rows;
+        S.bg = st.bg;
+        S.bgData = st.bgData;
+        S.w = st.w;
+        S.h = st.h;
+        S.sel = st.sel && S.fields.some(f => f.id === st.sel) ? st.sel : null;
+        render();
+        renderPrev();
+        if (!$('t-data').classList.contains('d-none')) renderData();
+        S.dirty = true;
+        setStatus('Belum disimpan', 'text-warning');
+        hist.last = snap;
+        hist.restoring = false;
+        updateHistBtns();
+    }
+
+    function doUndo() {
+        clearTimeout(hist.timer);
+        commitHist();
+        if (!hist.past.length) return;
+        hist.future.push(hist.last);
+        applySnapshot(hist.past.pop());
+    }
+
+    function doRedo() {
+        clearTimeout(hist.timer);
+        if (!hist.future.length) return;
+        hist.past.push(hist.last);
+        applySnapshot(hist.future.pop());
+    }
+
+    function duplicateSel() {
+        const f = cur();
+        if (!f) return;
+        commitHist();
+        const copy = JSON.parse(JSON.stringify(f));
+        copy.id = uid();
+        copy.x = Math.round((copy.x || 0) + 20);
+        copy.y = Math.round((copy.y || 0) + 20);
+        S.fields.push(copy);
+        S.sel = copy.id;
+        render();
+        dirty();
+    }
+
+    hist.last = snapshotState();
+    $('undoBtn')?.addEventListener('click', doUndo);
+    $('redoBtn')?.addEventListener('click', doRedo);
+    updateHistBtns();
+
     function dirty() {
         S.dirty = true;
         setStatus('Belum disimpan', 'text-warning');
+        scheduleHist();
     }
 
     function errMsg(j, res) {
@@ -1280,6 +1522,7 @@ window.__ED__ = {
     });
 
     const endDrag = () => {
+        if (drag) commitHist();
         drag = null;
         guide.style.display = 'none';
     };
@@ -1287,13 +1530,33 @@ window.__ED__ = {
     stage.addEventListener('pointercancel', endDrag);
 
     document.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        const key = (e.key || '').toLowerCase();
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && key === 's') {
             e.preventDefault();
             doSave();
             return;
         }
         const tag = (e.target.tagName || '').toLowerCase();
-        if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable) return;
+        const isTyping = ['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable;
+        if (mod && !isTyping) {
+            if (key === 'z' && !e.shiftKey) {
+                e.preventDefault();
+                doUndo();
+                return;
+            }
+            if (key === 'y' || (key === 'z' && e.shiftKey)) {
+                e.preventDefault();
+                doRedo();
+                return;
+            }
+            if (key === 'd' && cur()) {
+                e.preventDefault();
+                duplicateSel();
+                return;
+            }
+        }
+        if (isTyping) return;
         const f = cur();
         if (!f) return;
         if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -1311,6 +1574,17 @@ window.__ED__ = {
             dirty();
         }
     });
+
+    /* ---------- Ctrl + Scroll zoom ---------- */
+    $('stageWrap').addEventListener('wheel', e => {
+        if (!(e.ctrlKey || e.metaKey)) return;
+        e.preventDefault();
+        S.fit = false;
+        S.zoom = e.deltaY < 0
+            ? Math.min(3, S.zoom * 1.1)
+            : Math.max(0.1, S.zoom / 1.1);
+        applyZoom();
+    }, { passive: false });
 
     /* ---------- zoom & pratinjau baris ---------- */
     $('zoomIn').addEventListener('click', () => {

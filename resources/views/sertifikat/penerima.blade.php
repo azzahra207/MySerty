@@ -4,15 +4,16 @@
 
 @section('content')
 {{-- Tabel: details_certificate (id, id_Sertifikat, NamaPenerima, NomorSertifikat, Elemen) --}}
-<div class="card">
+<div class="konten-dalam">
+<div class="kartu-tema">
     <div class="row g-2 align-items-center mb-3">
         
         <!-- BAGIAN KIRI: Filter & Pencarian -->
-        <div class="col-12 col-md-8 col-lg-9">
-            <form action="{{ route('sertifikat.penerima') }}" method="GET" class="d-flex flex-wrap flex-md-nowrap align-items-center gap-2">
+        <div class="col-12">
+            <form action="{{ route('sertifikat.penerima') }}" method="GET" class="d-flex flex-wrap align-items-center gap-2">
                 
                 <!-- Filter Organisasi -->
-                <select name="id_Organisasi" class="form-select w-auto" onchange="this.form.submit()">
+                <select name="id_Organisasi" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
                     <option value="">Semua Organisasi</option>
                     @foreach($myOrganizations as $org)
                         <option value="{{ $org->id }}" {{ request('id_Organisasi') == $org->id ? 'selected' : '' }}>
@@ -22,7 +23,7 @@
                 </select>
 
                 <!-- Filter Template -->
-                <select name="id_Sertifikat" class="form-select w-auto" onchange="this.form.submit()">
+                <select name="id_Sertifikat" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
                     <option value="">Semua Template</option>
                     @foreach($myTemplates as $tpl)
                         <option value="{{ $tpl->id }}" {{ request('id_Sertifikat') == $tpl->id ? 'selected' : '' }}>
@@ -32,14 +33,14 @@
                 </select>
 
                 <!-- Input Pencarian -->
-                <input type="text" name="search" class="form-control form-control-sm flex-grow-1" style="min-width: 200px;" placeholder="Cari Nama Penerima..." value="{{ $search }}">
+                <input type="text" name="search" class="form-control form-control-sm flex-grow-1" style="min-width: 200px; max-width: 340px;" placeholder="Cari Nama Penerima..." value="{{ $search }}">
 
                 <!-- Tombol Cari -->
-                <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Cari</button>
+                <button type="submit" class="btn btn-sm btn-navy text-nowrap px-3"><i class="bi bi-search me-1"></i> Cari</button>
 
                 <!-- Tombol Reset -->
                 @if($search || request('id_Organisasi') || request('id_Sertifikat'))
-                    <a href="{{ route('sertifikat.penerima') }}" class="btn btn-sm btn-outline-secondary text-nowrap" title="Reset Pencarian">
+                    <a href="{{ route('sertifikat.penerima') }}" class="btn btn-sm btn-outline-emas text-nowrap" title="Reset Pencarian">
                         Reset
                     </a>
                 @endif
@@ -49,8 +50,8 @@
     </div>
 
     <div class="table-responsive">
-        <table class="table table-bordered align-middle">
-            <thead class="table-light">
+        <table class="table tabel-tema table-hover align-middle">
+            <thead>
                 <tr>
                     <th>No. Sertifikat</th>
                     <th>Nama Penerima</th>
@@ -62,8 +63,8 @@
             <tbody>
                 @forelse($details as $d)
                 <tr>
-                    <td>{{ $d->NomorSertifikat }}</td>
-                    <td>{{ $d->NamaPenerima }}</td>
+                    <td><span class="nomor-sertif">{{ $d->NomorSertifikat }}</span></td>
+                    <td class="fw-semibold" style="color:#1e2a3e;">{{ $d->NamaPenerima }}</td>
                     <td>{{ $d->certificate->Judul }}</td>
                     <td>{{ $d->certificate->organization->Nama }}</td>
                     <td>
@@ -86,7 +87,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="6" class="text-center text-muted">
+                    <td colspan="5" class="text-center text-muted py-4">
                         Tidak ada Penerima Sertifikat yang pernah Anda buat
                     </td>
                 </tr>
@@ -99,6 +100,7 @@
     <div class="mt-3">
         {{ $details->links() }}
     </div>
+</div>
 </div>
 
 <!-- Modal Edit -->
@@ -121,7 +123,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-success">Simpan</button>
+                <button type="submit" class="btn btn-emas px-4">Simpan</button>
             </div>
         </form>
     </div>

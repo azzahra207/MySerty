@@ -3,114 +3,167 @@
 @section('breadcrumb', 'Dashboard')
 
 @section('content')
-
+<div class="konten-dalam">
     @php
         $totalOrganisasi = count($myOrganizations);
         $totalTemplate = $myTemplateCertificate->count();
     @endphp
-<div class="row g-3 mb-4">
-    <div class="col-md-3 col-6"><div class="card"><div class="text-muted">Organisasi</div><h3>{{$totalOrganisasi}}</h3></div></div>
-    <div class="col-md-3 col-6"><div class="card"><div class="text-muted">Template</div><h3>{{$totalTemplate}}</h3></div></div>
-</div>
 
-<div class="card">
-    <div class="d-flex justify-content-between mb-3">
-        <h5 class="mb-0">Organisasi Anda</h5>
-        <span>
-            <a href="#" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#Join">+ Join Organisasi</a>
-        </span>
+    {{-- Banner Sambutan --}}
+    <div class="kartu-stat mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3" style="background: linear-gradient(135deg, #fffaf0 0%, #fdf3dc 100%);">
+        <div class="d-flex align-items-center gap-3">
+            <img src="{{ asset('images/home/stempel.png') }}" alt="MySerti" class="d-none d-sm-block" style="width:58px; height:58px; object-fit:contain;">
+            <div>
+                <h4 class="fw-bold mb-1" style="color:#1e2a3e;">Selamat datang, {{ auth()->user()->name }}</h4>
+                <p class="mb-0 small" style="color:#6b7280;">Kelola organisasi, desain template, dan terbitkan sertifikat Anda di satu tempat.</p>
+            </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="#" class="btn btn-outline-emas btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#Join">
+                <i class="bi bi-building-add me-1"></i> Join / Buat Organisasi
+            </a>
+            <a href="/sertifikat/template" class="btn btn-emas btn-sm px-3 py-2">
+                <i class="bi bi-plus-lg me-1"></i> Generate Sertifikat
+            </a>
+        </div>
     </div>
-    <div class="table-responsive">
-        <table class="table table-bordered">
-            <thead class="table-light">
-                <tr><th>No</th><th>Logo</th><th>Nama Instansi</th><th>Jabatan</th><th>Aksi</th></tr>
-            </thead>
-            <tbody>
-                @php 
-                    $no = 1; 
-                @endphp
-                @forelse($myOrganizations as $idOrganisasi)
-                    @php
-                        $org = \App\Models\Organization::find($idOrganisasi);
-                        $row_member = \App\Models\Member::where('id_Organisasi', $idOrganisasi)
-                            ->where('id_User', auth()->id())
-                            ->first();
-                    @endphp
 
-                    @if($org)
-                        <tr>
-                            <td>{{ $no++ }}</td>
-                            <td>
-                                @if($org->Logo)
-                                    <img src="{{ asset('storage/' . $org->Logo) }}" alt="Logo {{ $org->Nama }}" width="48" height="48" class="rounded object-fit-contain">
-                                @else
-                                    <div class="d-flex align-items-center justify-content-center rounded bg-secondary text-white" style="width:48px;height:48px;font-weight:600;"> {{ strtoupper(substr($org->Nama, 0, 1)) }}
+    {{-- Statistik --}}
+    <div class="row g-3 mb-4">
+        <div class="col-md-3 col-6">
+            <div class="kartu-stat d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="kartu-stat-label">Organisasi</div>
+                    <h3 class="kartu-stat-angka">{{ $totalOrganisasi }}</h3>
+                </div>
+                <div class="kartu-stat-ikon"><i class="bi bi-building"></i></div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="kartu-stat d-flex align-items-center justify-content-between gap-2">
+                <div>
+                    <div class="kartu-stat-label">Template</div>
+                    <h3 class="kartu-stat-angka">{{ $totalTemplate }}</h3>
+                </div>
+                <div class="kartu-stat-ikon"><i class="bi bi-patch-check"></i></div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Tabel Organisasi --}}
+    <div class="kartu-tema mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="heading-halaman">Organisasi Anda</h5>
+            <a href="#" class="btn btn-emas btn-sm px-3" data-bs-toggle="modal" data-bs-target="#Join">+ Join Organisasi</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table tabel-tema table-hover">
+                <thead>
+                    <tr><th>No</th><th>Logo</th><th>Nama Instansi</th><th>Jabatan</th><th>Aksi</th></tr>
+                </thead>
+                <tbody>
+                    @php 
+                        $no = 1; 
+                    @endphp
+                    @forelse($myOrganizations as $idOrganisasi)
+                        @php
+                            $org = \App\Models\Organization::find($idOrganisasi);
+                            $row_member = \App\Models\Member::where('id_Organisasi', $idOrganisasi)
+                                ->where('id_User', auth()->id())
+                                ->first();
+                        @endphp
+
+                        @if($org)
+                            <tr>
+                                <td class="fw-semibold" style="color:#1e2a3e;">{{ $no++ }}</td>
+                                <td>
+                                    @if($org->Logo)
+                                        <img src="{{ asset('storage/' . $org->Logo) }}" alt="Logo {{ $org->Nama }}" width="44" height="44" class="rounded object-fit-contain border" style="border-color:#e5cf86 !important;">
+                                    @else
+                                        <div class="logo-inisial">{{ strtoupper(substr($org->Nama, 0, 1)) }}</div>
+                                    @endif
+                                </td>
+                                <td class="fw-semibold" style="color:#1e2a3e;">{{ $org->Nama }}</td>
+                                <td>
+                                    <span class="badge {{ ($row_member->role ?? '') === 'Owner' ? 'badge-navy' : 'badge-emas' }} rounded-pill px-3 py-1">
+                                        {{ $row_member->role ?? '-' }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 flex-wrap">
+                                        @if($row_member && $row_member->role === 'Owner')
+                                            <a href="{{ route('organisasi.edit', $org->id) }}"
+                                               class="btn btn-sm btn-navy">
+                                                Manage
+                                            </a>
+                                        @else
+                                        <form action="{{route('organisasi.keluar',['idOrg' => $org->id,'idUser' => auth()->user()->id])}}" method="POST" class="d-inline" onsubmit="return confirm('Keluar dari organisasi ini?')">
+                                            @csrf 
+                                            <button class="btn btn-sm btn-outline-danger">Keluar</button>
+                                        </form>
+                                        @endif
+                                        
+                                        <button type="button" class="btn btn-sm btn-outline-emas btn-copy-kode" data-kode="{{ $org->Kode }}" title="Salin kode organisasi">
+                                            <i class="bi bi-clipboard"></i> Copy Kode
+                                        </button>
                                     </div>
-                                @endif
-                            </td>
-                            <td>{{ $org->Nama }}</td>
-                            <td>{{ $row_member->role ?? '-' }}</td>
-                            <td>
-                                @if($row_member && $row_member->role === 'Owner')
-                                    <a href="{{ route('organisasi.edit', $org->id) }}"
-                                       class="btn btn-sm btn-primary">
-                                        Manage
-                                    </a>
-                                @else
-                                <form action="{{route('organisasi.keluar',['idOrg' => $org->id,'idUser' => auth()->user()->id])}}" method="POST" class="d-inline" onsubmit="return confirm('Keluar dari organisasi ini?')">
-                                    @csrf 
-                                    <button class="btn btn-sm btn-danger">Keluar</button>
-                                </form>
-                                @endif
-                                
-                               <button type="button" class="btn btn-sm btn-outline-secondary btn-copy-kode" data-kode="{{ $org->Kode }}" title="Salin kode organisasi">
-                                    <i class="bi bi-clipboard"></i> Copy Kode
-                                </button>
+                                </td>
+                            </tr>
+                        @endif
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                Tidak ada Organisasi yang Anda ikuti
                             </td>
                         </tr>
-                    @endif
-                @empty
-                    <tr>
-                        <td colspan="5" class="text-center text-muted">
-                            Tidak ada Organisasi yang Anda ikuti
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
-    
+
+    {{-- Tabel Sertifikat Terbaru --}}
+    <div class="kartu-tema">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="heading-halaman">Sertifikat Terbaru</h5>
+            <a href="/sertifikat/template" class="btn btn-emas btn-sm px-3">+ Generate Sertifikat</a>
+        </div>
+        <div class="table-responsive">
+            <table class="table tabel-tema table-hover">
+                <thead>
+                    <tr><th>No. Sertifikat</th><th>Nama Penerima</th><th>Template</th><th>Organisasi</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    @forelse($myTemplateCertificate as $template)
+                        @php
+                            $details = \App\Models\DetailsCertificate::where('id_Sertifikat',$template->id)->get();
+                        @endphp
+                        @foreach($details as $d)
+                            <tr>
+                                <td><span class="nomor-sertif">{{ $d->NomorSertifikat }}</span></td>
+                                <td class="fw-semibold" style="color:#1e2a3e;">{{ $d->NamaPenerima }}</td>
+                                <td>{{ $template->Judul }}</td>
+                                <td>{{ $template->organization->Nama }}</td>
+                                <td>
+                                    <span class="badge {{ $template->is_Premium == 1 ? 'badge-navy' : 'badge-emas' }} rounded-pill px-3 py-1">
+                                        {{ $template->is_Premium == 1 ? 'Premium' : 'Reguler' }}
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">Tidak ada riwayat pembuatan sertifikat</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 </div>
-<div class="card">
-    <div class="d-flex justify-content-between mb-3">
-        <h5 class="mb-0">Sertifikat Terbaru</h5>
-        <span>
-            <a href="/sertifikat/template" class="btn btn-success btn-sm">+ Generate Sertifikat</a>
-        </span>
-    </div>
-    <div class="table-responsive">
-        <table class="table table-bordered">
-            <thead class="table-light">
-                <tr><th>No. Sertifikat</th><th>Nama Penerima</th><th>Template</th><th>Organisasi</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-                @forelse($myTemplateCertificate as $template)
-                    @php
-                        $details = \App\Models\DetailsCertificate::where('id_Sertifikat',$template->id)->get();
-                    @endphp
-                    @foreach($details as $d)
-                        <tr><td>{{$d->NomorSertifikat}}</td><td>{{$d->NamaPenerima}}</td><td>{{$template->Judul}}</td><td>{{$template->organization->Nama}}</td><td>{{$template->is_Premium == 1 ? 'Premium':'Reguler'}}</td></tr>
-                    @endforeach
-                @empty
-                    <p>Tidak ada riwayat pembuatan sertifikat</p>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-    
-</div>
-<div class="modal fade" id="Join" tabindex="-1">
-    <div class="modal-dialog">
+
+<div class="modal fade modal-tema" id="Join" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
 
             {{-- Tabs --}}
@@ -119,7 +172,7 @@
                     <h5 class="modal-title mb-0">Organisasi</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <ul class="nav nav-tabs mt-3" role="tablist">
+                <ul class="nav nav-tabs nav-tabs-tema mt-3" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" id="tab-join-btn"
                                 data-bs-toggle="tab" data-bs-target="#tab-join"
@@ -158,7 +211,7 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="submit" class="btn btn-success" id="btn-join">Join</button>
+                            <button type="submit" class="btn btn-emas px-4" id="btn-join">Join</button>
                         </div>
                     </form>
                 </div>
@@ -174,11 +227,11 @@
                                         @error('Kode')
                                             <div class="invalid-feedback d-block">{{ $message }}</div>
                                         @enderror
-                                    <button type="button" class="btn btn-outline-secondary"
+                                    <button type="button" class="btn btn-outline-emas"
                                             id="btn-copy-kode" title="Salin kode">
                                         <i class="bi bi-clipboard"></i>
                                     </button>
-                                    <button type="button" class="btn btn-outline-primary"
+                                    <button type="button" class="btn btn-navy"
                                             id="btn-regen-kode" title="Buat ulang kode">
                                         <i class="bi bi-arrow-clockwise"></i>
                                     </button>
@@ -197,7 +250,7 @@
                                 <div class="invalid-feedback" id="create-nama-error"></div>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label">Logo <span class="text-muted">(opsional)</span></label>
+                                <label class="form-label">Logo <span class="text-muted fw-normal">(opsional)</span></label>
                                 <input type="file" name="Logo" id="create-logo" class="form-control @error('Logo') is-invalid @enderror" accept="image/*">
                                 @error('Logo')
                                     <div class="invalid-feedback d-block">{{ $message }}</div>
@@ -206,13 +259,13 @@
                                 <div class="invalid-feedback" id="create-logo-error"></div>
                             </div>
                         
-                            <div class="alert alert-info small mb-0">
-                                <i class="bi bi-info-circle"></i>
+                            <div class="alert alert-krem small mb-0">
+                                <i class="bi bi-info-circle me-1" style="color:#8a6d1a;"></i>
                                 Anda akan menjadi <strong>Owner</strong> organisasi ini.
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="submit" class="btn btn-primary" id="btn-create">Buat Organisasi</button>
+                            <button type="submit" class="btn btn-emas px-4" id="btn-create">Buat Organisasi</button>
                         </div>
                     </form>
                 </div>
@@ -295,12 +348,12 @@
                 await navigator.clipboard.writeText(kode);
                 const original = this.innerHTML;
                 this.innerHTML = '<i class="bi bi-check-lg"></i> Tersalin';
-                this.classList.add('btn-success');
-                this.classList.remove('btn-outline-secondary');
+                this.classList.add('btn-navy');
+                this.classList.remove('btn-outline-emas');
                 setTimeout(() => {
                     this.innerHTML = original;
-                    this.classList.remove('btn-success');
-                    this.classList.add('btn-outline-secondary');
+                    this.classList.remove('btn-navy');
+                    this.classList.add('btn-outline-emas');
                 }, 1500);
             } catch (err) {
                 const ta = document.createElement('textarea');
