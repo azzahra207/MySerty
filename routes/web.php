@@ -30,6 +30,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('sertifikat/penerima', [SertifikatController::class, 'penerima'])->name('sertifikat.penerima');
     
     Route::get('/sertifikat/{sertifikat}/export-data', [App\Http\Controllers\EksporController::class, 'exportData'])->name('sertifikat.export-data');
+    Route::put('/sertifikat/penerima/{id}',[App\Http\Controllers\SertifikatController::class,'updatePenerima'])->name('sertifikat.update-penerima');
+
+    Route::delete('/penerima/destroy/{id}',[App\Http\Controllers\SertifikatController::class, 'destroy_penerima'])->name('penerima.destroy');
     });
 
 Route::view('/sertifikat/generate', 'sertifikat.generate');

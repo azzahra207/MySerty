@@ -162,6 +162,14 @@ class SertifikatController extends Controller
         return view('sertifikat.edit', compact('sertifikat', 'project', 'urls'));
     }
 
+    public function updatePenerima(Request $request, $id) {
+        DetailsCertificate::where('id',$id)->update([
+            'NamaPenerima' => $request['NamaPenerima'],
+            'NomorSertifikat' => $request['NomorSertifikat'],
+        ]);
+        return redirect()->to('/sertifikat/penerima')->with('success','Data penerima berhasil diupdate');
+    }
+
     // PUT /sertifikat/{sertifikat}   (dipanggil editor lewat fetch, balasan JSON)
     public function update(Request $request, Certificates $sertifikat)
     {
@@ -271,6 +279,11 @@ class SertifikatController extends Controller
         Storage::disk('public')->delete($files);
 
         return redirect()->route('sertifikat.index')->with('success', 'Template dihapus.');
+    }
+    public function destroy_penerima(Request $request, $id)
+    {
+        DetailsCertificate::where('id', $id)->delete();
+        return redirect()->to('/sertifikat/penerima')->with('success', 'Data penerima berhasil dihapus.');
     }
 
     /* ======================= IMPORT ======================= */
