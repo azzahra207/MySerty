@@ -16,6 +16,8 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Response;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Mail\SertifikatMail;
+use Illuminate\Support\Facades\Mail;
 
 /**
  * Route::resource('sertifikat', SertifikatController::class)->except('show');
@@ -35,7 +37,7 @@ class SertifikatController extends Controller
 
     /* ======================= RESOURCE ======================= */
 
-    // GET /sertifikat
+    // GET /sertifikat export
     public function index(Request $request)
     {
         $orgIds = $this->orgIds();
@@ -141,13 +143,17 @@ class SertifikatController extends Controller
 
         $rows = $sertifikat->details()->orderBy('id')->get()
         ->map(function ($d) {
-            $el = $this->asArray($d->Elemen);
-            foreach (self::SYS_COLS as $k) {
-                if (! array_key_exists($k, $el)) $el[$k] = $d->{$k} ?? '';
+        $el = $this->asArray($d->Elemen);
+        foreach (self::SYS_COLS as $k) {
+            if ($d->{$k} !== null && $d->{$k} !== '') {
+                $el[$k] = $d->{$k};
+            } elseif (! array_key_exists($k, $el)) {
+                $el[$k] = '';
             }
-            return (object) $el;
-        })
-        ->values();
+        }
+        return (object) $el;
+    })
+    ->values();
 
         $project = [
             'name'       => $sertifikat->Judul,
@@ -294,13 +300,9 @@ class SertifikatController extends Controller
         return redirect()->to('/sertifikat/penerima')->with('success', 'Data penerima berhasil dihapus.');
     }
 
-    /* ======================= IMPORT ======================= */
+    
 
-    /**
-     * POST /sertifikat/{sertifikat}/import
-     * Baca CSV, cocokkan header dengan LABEL elemen teks, lalu kembalikan baris-barisnya
-     * ke editor sebagai JSON. Belum menulis ke database: tersimpan saat editor menekan Simpan.
-     */
+    /* ======================= IMPORT ======================= */
     public function import(Request $request, Certificates $sertifikat)
     {
         $this->authorizeCertificate($sertifikat);
@@ -857,4 +859,49 @@ class SertifikatController extends Controller
 
         return response()->download($tempFile, $filename)->deleteFileAfterSend(true);
     }
+    public function sendEmail(Request $request, Certificates $sertifikat)
+{
+    $this->authorizeCertificate($sertifikat);
+
+    $request->validate([
+        'detail_id' => 'required|integer',
+        'subject'   => 'required|string|max:255',
+        'file'      => 'required|file|mimes:pdf,png,jpg,jpeg|max:10240',
+    ]);
+
+    $detail = DetailsCertificate::findOrFail($request->detail_id);
+    $email  = trim((string) $detail->Email);
+
+    if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return response()->json([
+            'success' => false,
+            'skipped' => true,
+            'message' => 'Email kosong atau tidak valid, dilewati.',
+        ]);
+    }
+
+    $uploadedFile = $request->file('file');
+
+    try {
+        Mail::to($email)->send(new SertifikatMail(
+            namaPenerima: $detail->NamaPenerima ?? 'Penerima',
+            nomorSertifikat: $detail->NomorSertifikat ?? '-',
+            judulSertifikat: $sertifikat->Judul ?? 'Sertifikat',
+            mailSubject: $request->subject,
+            filePath: $uploadedFile->getRealPath(),
+            fileName: $uploadedFile->getClientOriginalName(),
+            mimeType: $uploadedFile->getMimeType()
+        ));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Email berhasil dikirim ke ' . $email,
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Gagal mengirim email: ' . $e->getMessage(),
+        ], 500);
+    }
+}
 }

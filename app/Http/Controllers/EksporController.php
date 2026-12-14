@@ -59,6 +59,7 @@ class EksporController extends Controller
                 'id' => $d->id,
                 'NamaPenerima' => $d->NamaPenerima,
                 'NomorSertifikat' => $d->NomorSertifikat,
+                'Email'           => $d->Email,
                 'Elemen' => $elemen,
             ];
         });

@@ -467,10 +467,13 @@
         </button>
         <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp" hidden>
         <button type="button" class="btn btn-success btn-sm" id="saveBtn">
-            <i class="fas fa-save"></i> Simpan
+            <i class="fas fa-save"></i> <span class="hide-sm"> Simpan</span>
         </button>
         <button type="button" class="btn btn-primary btn-sm" id="exportBtn">
-            <i class="bi bi-download me-1"></i>Ekspor
+            <i class="bi bi-download me-1"></i> <span class="hide-sm"> Ekspor</span>
+        </button>
+        <button type="button" class="btn btn-outline-primary btn-sm" id="emailBtn">
+            <i class="bi bi-envelope me-1"></i> <span class="hide-sm"> Kirim Email</span>
         </button>
     </div>
 
@@ -716,6 +719,54 @@
         </div>
     </div>
 </div>
+<!-- Modal Kirim Email -->
+<div class="modal fade" id="emailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Kirim Sertifikat via Email</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Format Lampiran</label>
+                        <select id="mailFormat" class="form-select">
+                            <option value="pdf">PDF</option>
+                            <option value="png">PNG</option>
+                            <option value="jpg">JPG</option>
+                        </select>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Cari Penerima</label>
+                        <input type="text" id="mailSearch" class="form-control" placeholder="Ketik nama atau email penerima...">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Subjek Email</label>
+                    <input type="text" id="mailSubject" class="form-control" value="Sertifikat {{ $project['name'] }}">
+                </div>
+                <div class="border rounded p-2" style="max-height: 260px; overflow-y: auto;">
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="mailAll" checked>
+                        <label class="form-check-label fw-bold" for="mailAll">Pilih Semua (Email Valid)</label>
+                    </div>
+                    <div id="mailList"></div>
+                </div>
+                <div class="progress mt-3 d-none" id="mailProgress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated bg-success" style="width: 0%"></div>
+                </div>
+                <div class="small text-muted mt-2" id="mailStatus"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary" id="mailGo">
+                    <i class="bi bi-send me-1"></i>Kirim Sekarang
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -727,6 +778,7 @@ window.__ED__ = {
     project: @json($project),
     urls: @json($urls),
     exportUrl: @json(route('sertifikat.export-data', $sertifikat)),
+    sendEmailUrl: @json(route('sertifikat.send-email', $sertifikat)), 
     csrf: @json(csrf_token()),
 };
 </script>
@@ -1576,7 +1628,6 @@ $('stageWrap').addEventListener('wheel', e => {
     });
 
     /* ---------- tab data ---------- */
-        /* ---------- tab data ---------- */
     const MAX_SHOW = 300;
 
     // Kolom bawaan: selalu ada di tabel, sama seperti di CSV import / template Excel
@@ -2092,6 +2143,212 @@ function loadImage(url) {
         img.src = url;
     });
 }
+/* ---------- KIRIM EMAIL ---------- */
+const emailBtn = document.getElementById('emailBtn');
+const emailModal = new bootstrap.Modal(document.getElementById('emailModal'));
+const mailList = document.getElementById('mailList');
+const mailAll = document.getElementById('mailAll');
+const mailSearch = document.getElementById('mailSearch');
+const mailGo = document.getElementById('mailGo');
+let mailRows = [];
+let mailProject = null;
+
+const isValidEmail = email => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((email || '').trim());
+
+emailBtn.addEventListener('click', async () => {
+    try {
+        const res = await fetch(window.__ED__.exportUrl, {
+            headers: { 'Accept': 'application/json' },
+        });
+        const j = await res.json();
+        if (!j.success) throw new Error(j.message || 'Gagal memuat data.');
+        mailRows = j.rows;
+        mailProject = j.project;
+        renderMailList(mailRows);
+        emailModal.show();
+    } catch (e) {
+        alert('Gagal memuat data: ' + e.message);
+    }
+});
+
+function renderMailList(data) {
+    mailList.innerHTML = '';
+    data.forEach(r => {
+        const valid = isValidEmail(r.Email);
+        const div = document.createElement('div');
+        div.className = 'form-check border-bottom pb-1 mb-1';
+        div.innerHTML = `
+            <input class="form-check-input mail-item" type="checkbox" value="${r.id}" id="mail_${r.id}" ${valid ? 'checked' : 'disabled'}>
+            <label class="form-check-label ${valid ? '' : 'text-muted'}" for="mail_${r.id}">
+                <b>${r.NamaPenerima}</b> 
+                <span class="small">(${r.Email || 'Email kosong'})</span>
+                ${!valid ? '<span class="badge bg-warning text-dark ms-1">Di-skip (email tidak valid)</span>' : ''}
+            </label>
+        `;
+        mailList.appendChild(div);
+    });
+}
+
+mailSearch.addEventListener('input', () => {
+    const q = mailSearch.value.toLowerCase();
+    renderMailList(mailRows.filter(r =>
+        (r.NamaPenerima || '').toLowerCase().includes(q) ||
+        (r.Email || '').toLowerCase().includes(q)
+    ));
+});
+
+mailAll.addEventListener('change', () => {
+    document.querySelectorAll('.mail-item:not(:disabled)').forEach(cb => cb.checked = mailAll.checked);
+});
+
+// Helper render 1 baris sertifikat menjadi Blob (PNG/JPG/PDF)
+async function renderRowToBlob(row, project, format, bgImg) {
+    const canvas = document.createElement('canvas');
+    canvas.width = project.width;
+    canvas.height = project.height;
+    const ctx = canvas.getContext('2d');
+
+    if (bgImg) ctx.drawImage(bgImg, 0, 0, project.width, project.height);
+
+    for (const f of project.fields) {
+        const val = row.Elemen[f.label] || '';
+        const key = '@' + f.id;
+        const xval = row.Elemen[key] || '';
+
+        ctx.save();
+        ctx.globalAlpha = (f.opacity || 100) / 100;
+
+        if (f.type === 'text') {
+            const txt = f.static ? (f.text || '') : val;
+            drawTextToCanvas(ctx, f, txt);
+        } else if (f.type === 'qrcode') {
+            const qrText = xval || (f.qrText || '').replace(/\{\{\s*([^}]+?)\s*\}\}/g, (m, k) => row.Elemen[k.trim()] || k.trim());
+            if (qrText && qrText.trim()) {
+                try {
+                    const q = qrcode(0, 'M');
+                    q.addData(qrText);
+                    q.make();
+                    const n = q.getModuleCount();
+                    const cell = f.w / n;
+                    if (f.qrBg) {
+                        ctx.fillStyle = '#fff';
+                        ctx.fillRect(f.x, f.y, f.w, f.h);
+                    }
+                    ctx.fillStyle = f.qrColor || '#000';
+                    for (let r = 0; r < n; r++) {
+                        for (let c = 0; c < n; c++) {
+                            if (q.isDark(r, c)) ctx.fillRect(f.x + c * cell, f.y + r * cell, cell, cell);
+                        }
+                    }
+                } catch (err) {}
+            }
+        } else if (f.type === 'image') {
+            const srcPath = xval || f.src;
+            if (srcPath) {
+                let src = (!srcPath.startsWith('data:') && !srcPath.startsWith('http'))
+                    ? (window.__ED__.project.storage + srcPath)
+                    : srcPath;
+                try {
+                    const img = await loadImage(src);
+                    ctx.drawImage(img, f.x, f.y, f.w, f.h);
+                } catch (e) {}
+            }
+        }
+        ctx.restore();
+    }
+
+    if (format === 'pdf') {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+            orientation: project.width > project.height ? 'landscape' : 'portrait',
+            unit: 'px',
+            format: [project.width, project.height],
+        });
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, project.width, project.height);
+        return pdf.output('blob');
+    }
+    return await new Promise(res => canvas.toBlob(res, format === 'jpg' ? 'image/jpeg' : 'image/png', 0.95));
+}
+
+mailGo.addEventListener('click', async () => {
+    const selectedIds = Array.from(document.querySelectorAll('.mail-item:checked')).map(cb => cb.value);
+    if (!selectedIds.length) return alert('Pilih minimal satu penerima dengan email valid.');
+
+    const format = document.getElementById('mailFormat').value;
+    const subject = document.getElementById('mailSubject').value.trim() || `Sertifikat ${mailProject.name}`;
+    const selectedRows = mailRows.filter(r => selectedIds.includes(String(r.id)));
+    const progress = document.getElementById('mailProgress');
+    const progressBar = progress.querySelector('.progress-bar');
+    const status = document.getElementById('mailStatus');
+
+    progress.classList.remove('d-none');
+    mailGo.disabled = true;
+    status.textContent = 'Memuat background...';
+
+    let bgImg = null;
+    if (mailProject.background) {
+        try {
+            bgImg = await loadImage(mailProject.background);
+        } catch (e) {
+            alert('Gagal memuat background: ' + e.message);
+            progress.classList.add('d-none');
+            mailGo.disabled = false;
+            return;
+        }
+    }
+
+    let sent = 0, skipped = 0, failed = 0;
+    let lastError = ''; // <-- Tambahkan penampung error
+
+    for (let i = 0; i < selectedRows.length; i++) {
+        const row = selectedRows[i];
+
+        if (!isValidEmail(row.Email)) {
+            skipped++;
+            continue;
+        }
+
+        status.textContent = `Mengirim (${i + 1}/${selectedRows.length}) ke ${row.Email}...`;
+
+        try {
+            const blob = await renderRowToBlob(row, mailProject, format, bgImg);
+            const filename = `Sertifikat_${sanitize(row.NamaPenerima)}_${sanitize(row.NomorSertifikat)}.${format}`;
+
+            const fd = new FormData();
+            fd.append('detail_id', row.id);
+            fd.append('subject', subject);
+            fd.append('file', blob, filename);
+
+            const res = await fetch(window.__ED__.sendEmailUrl, {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': window.__ED__.csrf,
+                },
+                body: fd,
+            });
+            const j = await res.json().catch(() => ({}));
+
+            if (res.ok && j.success) {
+                sent++;
+            } else if (j.skipped) {
+                skipped++;
+            } else {
+                failed++;
+                lastError = j.message || `HTTP Error ${res.status}`; // <-- Tangkap pesan error
+            }
+        } catch (err) {
+            failed++;
+            lastError = err.message;
+        }
+
+        progressBar.style.width = Math.round(((i + 1) / selectedRows.length) * 100) + '%';
+    }
+
+    mailGo.disabled = false;
+    status.innerHTML = `<span class="text-success fw-bold">Selesai!</span> Terkirim: <b>${sent}</b> | Di-skip: <b>${skipped}</b> | Gagal: <b>${failed}</b>`
+        + (lastError ? `<div class="text-danger mt-1">Detail error: ${lastError}</div>` : '');
+    });
 </script>
 @endverbatim
 @endpush
