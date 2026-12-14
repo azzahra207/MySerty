@@ -382,7 +382,7 @@
 
         // Update batas min & max tanggal kembali secara realtime
         fpKembali.set('minDate', dateStr || minDateValue);
-        fpKembali.set('maxDate', maxKembali);
+    //    fpKembali.set('maxDate', maxKembali);
         fpRundownStart.set('minDate', dateStr || minDateValue);
 
         // Reset tanggal kembali jika lebih awal dari berangkat atau melewati hari ke-3
@@ -400,7 +400,7 @@ const fpKembali = flatpickr(input_tgl_kembali, {
     enableTime: true,
     dateFormat: 'Y-m-d H:i',
     minDate: input_tgl_berangkat.value || minDateValue,
-    maxDate: getMaxKembaliDate(input_tgl_berangkat.value),
+    // maxDate: getMaxKembaliDate(input_tgl_berangkat.value),
     onChange: function(selectedDates, dateStr) {
         waktuState.kembali = dateStr;
 

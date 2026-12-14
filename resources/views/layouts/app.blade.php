@@ -5,6 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>MySerti | Create Sertifikat</title>
+    <script>
+        (function () {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        })();
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
@@ -25,12 +31,19 @@
         :root {
             --sidebar-width: 260px;
             --sidebar-collapsed-width: 78px;
+            --navy: #1e2a3e;
+            --navy-soft: #2c3e58;
+            --emas: #e5bc62;
+            --emas-hover: #d9ab4c;
+            --emas-border: #e5cf86;
+            --emas-teks: #8a6d1a;
+            --krem: #fffaf0;
             --sidebar-bg: #ffffff;
-            --sidebar-border: #e2e8f0;
-            --sidebar-text: #617592;
-            --sidebar-text-active: #1d46ce;
-            --sidebar-hover-bg: #f0f9f4;
-            --sidebar-active-bg: #e8f5ee;
+            --sidebar-border: #ede3c8;
+            --sidebar-text: #5b6678;
+            --sidebar-text-active: #1e2a3e;
+            --sidebar-hover-bg: #fffaf0;
+            --sidebar-active-bg: #fdf3dc;
             --sidebar-transition: 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
             --topbar-height: 68px;
             --emas-tua:#ca8b16;
@@ -40,7 +53,7 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: #f5f7fa;
+            background: #faf7f0;
             min-height: 100vh;
             padding-left: var(--sidebar-width);
             transition: padding-left var(--sidebar-transition);
@@ -105,14 +118,14 @@
 
         .sidebar-collapse-btn,
         .sidebar-close-btn {
-            background: #f1f5f9;
-            border: none;
-            color: #2c7a4d;
+            background: var(--krem);
+            border: 1px solid var(--sidebar-border);
+            color: var(--emas-teks);
             width: 32px;
             height: 32px;
             border-radius: 8px;
             cursor: pointer;
-            transition: background 0.2s;
+            transition: background 0.2s, color 0.2s;
             flex-shrink: 0;
             align-items: center;
             justify-content: center;
@@ -120,7 +133,7 @@
         .sidebar-collapse-btn { display: flex; }
         .sidebar-close-btn    { display: none; font-size: 1rem; }
         .sidebar-collapse-btn:hover,
-        .sidebar-close-btn:hover { background: #e2e8f0; }
+        .sidebar-close-btn:hover { background: var(--sidebar-active-bg); color: var(--navy); }
         .sidebar-collapse-btn i { font-size: 0.85rem; transition: transform 0.3s; }
 
         /* Nav */
@@ -165,7 +178,7 @@
             top: 20%;
             height: 60%;
             width: 3px;
-            background: var(--sidebar-text-active);
+            background: var(--emas);
             border-radius: 0 3px 3px 0;
         }
 
@@ -213,8 +226,9 @@
             width: 36px;
             height: 36px;
             border-radius: 50%;
-            background: linear-gradient(150deg, #4a87af, #2c547a);
-            color: white;
+            background: linear-gradient(150deg, #1e2a3e, #334663);
+            color: var(--emas);
+            border: 2px solid var(--emas-border);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -268,7 +282,7 @@
             color: #94a3b8;
         }
         .topbar-breadcrumb a { color: #64748b; text-decoration: none; }
-        .topbar-breadcrumb a:hover { color: #2c6e7a; }
+        .topbar-breadcrumb a:hover { color: var(--emas-teks); }
 
         .topbar-right {
             display: flex;
@@ -290,7 +304,7 @@
             justify-content: center;
             position: relative;
         }
-        .topbar-icon-btn:hover { background: #f1f5f9; color: #2c7a4d; }
+        .topbar-icon-btn:hover { background: var(--krem); color: var(--navy); border-color: var(--sidebar-border); }
 
         .topbar-icon-btn .badge-dot {
             position: absolute;
@@ -313,7 +327,7 @@
             transition: background 0.2s;
             border: 1px solid transparent;
         }
-        .topbar-profile:hover { background: #f1f5f9; border-color: #e2e8f0; }
+        .topbar-profile:hover { background: var(--krem); border-color: var(--sidebar-border); }
 
         .topbar-profile .sidebar-avatar {
             width: 32px;
@@ -330,14 +344,14 @@
             display: none;
             background: transparent;
             border: none;
-            color: #2c7a4d;
+            color: var(--navy);
             font-size: 1.25rem;
             cursor: pointer;
             width: 40px;
             height: 40px;
             border-radius: 8px;
         }
-        .topbar-mobile-toggle:hover { background: #f1f5f9; }
+        .topbar-mobile-toggle:hover { background: var(--krem); }
         .swal2-container {
     z-index: 99999 !important;
 }
@@ -355,8 +369,487 @@
             background: white;
             border-radius: 16px;
             padding: 1.5rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-            border: 1px solid #f1f5f9;
+            box-shadow: 0 2px 10px rgba(30, 42, 62, 0.04);
+            border: 1px solid #ede3c8;
+        }
+
+        /* ===== TEMA MYSERTI (NAVY & EMAS) UNTUK HALAMAN SETELAH LOGIN ===== */
+        .konten-dalam {
+            padding: 24px 28px;
+            color: #4b5563;
+        }
+        .konten-dalam h1,
+        .konten-dalam h2,
+        .konten-dalam h3,
+        .konten-dalam h4,
+        .konten-dalam h5,
+        .konten-dalam h6 {
+            color: var(--navy);
+        }
+        .konten-dalam .form-control,
+        .konten-dalam .form-select,
+        .modal-tema .form-control,
+        .modal-tema .form-select {
+            border-color: var(--emas-border);
+        }
+        .konten-dalam .form-control:focus,
+        .konten-dalam .form-select:focus,
+        .modal-tema .form-control:focus,
+        .modal-tema .form-select:focus {
+            border-color: var(--emas);
+            box-shadow: 0 0 0 .2rem rgba(229, 188, 98, .28);
+        }
+        .konten-dalam .form-label,
+        .modal-tema .form-label {
+            color: var(--navy);
+            font-weight: 600;
+        }
+
+        .kartu-tema {
+            background: #ffffff;
+            border: 1px solid var(--emas-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 16px rgba(30, 42, 62, 0.05);
+        }
+        .kartu-stat {
+            background: var(--krem);
+            border: 1.5px solid var(--emas-border);
+            border-radius: 16px;
+            padding: 1.25rem 1.4rem;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(30, 42, 62, 0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .kartu-stat:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(30, 42, 62, 0.08);
+        }
+        .kartu-stat-ikon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--navy);
+            color: var(--emas);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+        .kartu-stat-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--emas-teks);
+            margin-bottom: 2px;
+        }
+        .kartu-stat-angka {
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--navy);
+            line-height: 1.1;
+            margin: 0;
+        }
+
+        .btn-emas {
+            background: var(--emas);
+            color: var(--navy);
+            border: 1px solid var(--emas);
+            font-weight: 600;
+        }
+        .btn-emas:hover, .btn-emas:focus {
+            background: var(--emas-hover);
+            border-color: var(--emas-hover);
+            color: var(--navy);
+        }
+        .btn-navy {
+            background: var(--navy);
+            color: #ffffff;
+            border: 1px solid var(--navy);
+            font-weight: 500;
+        }
+        .btn-navy:hover, .btn-navy:focus {
+            background: var(--navy-soft);
+            border-color: var(--navy-soft);
+            color: #ffffff;
+        }
+        .btn-outline-emas {
+            background: transparent;
+            color: var(--emas-teks);
+            border: 1px solid var(--emas-border);
+            font-weight: 500;
+        }
+        .btn-outline-emas:hover, .btn-outline-emas:focus {
+            background: var(--krem);
+            color: var(--navy);
+            border-color: var(--emas);
+        }
+
+        .tabel-tema {
+            margin-bottom: 0;
+            border-color: #efe4c6;
+        }
+        .tabel-tema thead th {
+            background: var(--krem);
+            color: var(--navy);
+            font-weight: 600;
+            font-size: 0.86rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            border-bottom: 2px solid var(--emas-border);
+            padding: 0.85rem 1rem;
+            white-space: nowrap;
+        }
+        .tabel-tema tbody td {
+            padding: 0.85rem 1rem;
+            vertical-align: middle;
+            border-color: #efe4c6;
+            color: #4b5563;
+        }
+        .tabel-tema tbody tr:hover {
+            background: #fffdf7;
+        }
+
+        .badge-emas {
+            background: #fdf3dc;
+            color: var(--emas-teks);
+            border: 1px solid var(--emas-border);
+            font-weight: 600;
+        }
+        .badge-navy {
+            background: var(--navy);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .logo-inisial {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            background: var(--navy);
+            color: var(--emas);
+            border: 1.5px solid var(--emas-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        .modal-tema .modal-content {
+            border-radius: 16px;
+            border: 1.5px solid var(--emas-border);
+            overflow: hidden;
+        }
+        .modal-tema .modal-header {
+            background: var(--krem);
+            border-bottom: 1px solid var(--emas-border);
+            color: var(--navy);
+        }
+        .modal-tema .modal-title {
+            color: var(--navy);
+            font-weight: 700;
+        }
+        .modal-tema .modal-footer {
+            background: #fffdf9;
+            border-top: 1px solid #efe4c6;
+        }
+
+        .nav-tabs-tema {
+            border-bottom: 1px solid var(--emas-border);
+        }
+        .nav-tabs-tema .nav-link {
+            color: #6b7280;
+            font-weight: 600;
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: transparent;
+            padding: 0.65rem 1rem;
+        }
+        .nav-tabs-tema .nav-link:hover {
+            color: var(--navy);
+            border-color: transparent;
+        }
+        .nav-tabs-tema .nav-link.active {
+            color: var(--navy);
+            border-bottom-color: var(--emas);
+            background: transparent;
+        }
+
+        .alert-krem {
+            background: var(--krem);
+            border: 1px solid var(--emas-border);
+            color: var(--navy);
+        }
+
+        .heading-halaman {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: var(--navy);
+            margin: 0;
+        }
+        .heading-halaman::before {
+            content: '';
+            display: inline-block;
+            width: 4px;
+            height: 22px;
+            border-radius: 2px;
+            background: var(--emas);
+        }
+
+        .nomor-sertif {
+            color: var(--emas-teks);
+            font-weight: 600;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.88rem;
+        }
+
+        @media (max-width: 992px) {
+            .konten-dalam { padding: 16px; }
+        }
+
+        /* ===== MODE GELAP / TERANG ===== */
+        .theme-switcher-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+        }
+        .theme-switcher-wrap .form-check-input {
+            cursor: pointer;
+            margin-top: 0;
+            border-color: var(--emas-border);
+        }
+        .theme-switcher-wrap .form-check-input:checked {
+            background-color: var(--emas);
+            border-color: var(--emas);
+        }
+        .theme-switcher-wrap .form-check-label {
+            color: var(--navy);
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        [data-bs-theme="dark"] {
+            --sidebar-bg: #141e2e;
+            --sidebar-border: #2a3952;
+            --sidebar-text: #a3b3ca;
+            --sidebar-text-active: #e5bc62;
+            --sidebar-hover-bg: #1c293f;
+            --sidebar-active-bg: #22324c;
+        }
+        [data-bs-theme="dark"] body {
+            background: #0e1623;
+            color: #d6deeb;
+        }
+        [data-bs-theme="dark"] .topbar {
+            background: rgba(20, 30, 46, 0.9);
+            border-bottom-color: #2a3952;
+        }
+        [data-bs-theme="dark"] .logoNav {
+            filter: invert(1) hue-rotate(180deg) brightness(0.95);
+            mix-blend-mode: lighten;
+        }
+        [data-bs-theme="dark"] .topbar-title,
+        [data-bs-theme="dark"] .topbar-profile-name,
+        [data-bs-theme="dark"] .sidebar-user-name,
+        [data-bs-theme="dark"] .theme-switcher-wrap .form-check-label {
+            color: #f1f5f9;
+        }
+        [data-bs-theme="dark"] .topbar-breadcrumb a {
+            color: #9fb0c8;
+        }
+        [data-bs-theme="dark"] .topbar-breadcrumb a:hover,
+        [data-bs-theme="dark"] .topbar-icon-btn:hover,
+        [data-bs-theme="dark"] .topbar-profile:hover,
+        [data-bs-theme="dark"] .topbar-mobile-toggle {
+            color: #e5bc62;
+        }
+        [data-bs-theme="dark"] .topbar-icon-btn:hover,
+        [data-bs-theme="dark"] .topbar-profile:hover,
+        [data-bs-theme="dark"] .topbar-mobile-toggle:hover {
+            background: #1c293f;
+            border-color: #2a3952;
+        }
+        [data-bs-theme="dark"] .sidebar-collapse-btn,
+        [data-bs-theme="dark"] .sidebar-close-btn {
+            background: #1c293f;
+            border-color: #2a3952;
+            color: #e5bc62;
+        }
+        [data-bs-theme="dark"] .sidebar-collapse-btn:hover,
+        [data-bs-theme="dark"] .sidebar-close-btn:hover {
+            background: #22324c;
+            color: #f8fafc;
+        }
+        [data-bs-theme="dark"] .sidebar-submenu li a {
+            color: #9fb0c8;
+        }
+        [data-bs-theme="dark"] .card,
+        [data-bs-theme="dark"] .kartu-tema {
+            background: #162235;
+            border-color: rgba(229, 188, 98, 0.35);
+            color: #d6deeb;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+        }
+        [data-bs-theme="dark"] .kartu-stat {
+            background: #1b2a41 !important;
+            border-color: rgba(229, 188, 98, 0.4);
+        }
+        [data-bs-theme="dark"] .kartu-stat-label {
+            color: #e5bc62;
+        }
+        [data-bs-theme="dark"] .kartu-stat-angka,
+        [data-bs-theme="dark"] .heading-halaman {
+            color: #f8fafc;
+        }
+        [data-bs-theme="dark"] .kartu-stat-ikon {
+            background: rgba(229, 188, 98, 0.16);
+            color: #e5bc62;
+        }
+        [data-bs-theme="dark"] .konten-dalam {
+            color: #cbd5e1;
+        }
+        [data-bs-theme="dark"] .konten-dalam h1,
+        [data-bs-theme="dark"] .konten-dalam h2,
+        [data-bs-theme="dark"] .konten-dalam h3,
+        [data-bs-theme="dark"] .konten-dalam h4,
+        [data-bs-theme="dark"] .konten-dalam h5,
+        [data-bs-theme="dark"] .konten-dalam h6,
+        [data-bs-theme="dark"] .konten-dalam .form-label,
+        [data-bs-theme="dark"] .modal-tema .form-label,
+        [data-bs-theme="dark"] .modal-tema .modal-title {
+            color: #f1f5f9 !important;
+        }
+        [data-bs-theme="dark"] .konten-dalam [style*="color:#1e2a3e"],
+        [data-bs-theme="dark"] .konten-dalam [style*="color: #1e2a3e"],
+        [data-bs-theme="dark"] .main-content [style*="color:#1e2a3e"],
+        [data-bs-theme="dark"] .main-content [style*="color: #1e2a3e"] {
+            color: #f1f5f9 !important;
+        }
+        [data-bs-theme="dark"] .main-content [style*="color:#4b5563"],
+        [data-bs-theme="dark"] .main-content [style*="color: #4b5563"],
+        [data-bs-theme="dark"] .main-content [style*="color:#6b7280"],
+        [data-bs-theme="dark"] .main-content [style*="color: #6b7280"] {
+            color: #cbd5e1 !important;
+        }
+        [data-bs-theme="dark"] .main-content [style*="color:#8a6d1a"],
+        [data-bs-theme="dark"] .main-content [style*="color: #8a6d1a"] {
+            color: #e5bc62 !important;
+        }
+        [data-bs-theme="dark"] .tabel-tema {
+            --bs-table-bg: transparent;
+            --bs-table-color: #cbd5e1;
+            --bs-table-border-color: #2a3952;
+            --bs-table-hover-bg: #1c2b42;
+            --bs-table-hover-color: #f8fafc;
+        }
+        [data-bs-theme="dark"] .tabel-tema thead th {
+            background: #1c293f;
+            color: #e5bc62;
+            border-bottom-color: rgba(229, 188, 98, 0.45);
+        }
+        [data-bs-theme="dark"] .tabel-tema tbody td {
+            border-color: #26354d;
+            color: #cbd5e1;
+        }
+        [data-bs-theme="dark"] .tabel-tema tbody tr:hover {
+            background: #1c2b42;
+        }
+        [data-bs-theme="dark"] .nomor-sertif {
+            color: #e5bc62;
+        }
+        [data-bs-theme="dark"] .badge-emas {
+            background: rgba(229, 188, 98, 0.16);
+            color: #e5bc62;
+            border-color: rgba(229, 188, 98, 0.45);
+        }
+        [data-bs-theme="dark"] .badge-navy {
+            background: #253652;
+            color: #f8fafc;
+            border: 1px solid #3c5174;
+        }
+        [data-bs-theme="dark"] .btn-navy {
+            background: #253652;
+            border-color: #3c5174;
+            color: #f8fafc;
+        }
+        [data-bs-theme="dark"] .btn-navy:hover {
+            background: #304569;
+            border-color: #4a6289;
+        }
+        [data-bs-theme="dark"] .btn-outline-emas {
+            color: #e5bc62;
+            border-color: rgba(229, 188, 98, 0.5);
+        }
+        [data-bs-theme="dark"] .btn-outline-emas:hover {
+            background: rgba(229, 188, 98, 0.16);
+            color: #f8fafc;
+            border-color: #e5bc62;
+        }
+        [data-bs-theme="dark"] .modal-tema .modal-content {
+            background: #162235;
+            border-color: rgba(229, 188, 98, 0.45);
+            color: #d6deeb;
+        }
+        [data-bs-theme="dark"] .modal-tema .modal-header {
+            background: #1c293f;
+            border-bottom-color: #2a3952;
+        }
+        [data-bs-theme="dark"] .modal-tema .modal-footer {
+            background: #141e2e;
+            border-top-color: #2a3952;
+        }
+        [data-bs-theme="dark"] .modal-tema .modal-body[style*="background:#faf7f0"] {
+            background: #0e1623 !important;
+        }
+        [data-bs-theme="dark"] .nav-tabs-tema {
+            border-bottom-color: #2a3952;
+        }
+        [data-bs-theme="dark"] .nav-tabs-tema .nav-link {
+            color: #9fb0c8;
+        }
+        [data-bs-theme="dark"] .nav-tabs-tema .nav-link.active {
+            color: #e5bc62;
+            border-bottom-color: #e5bc62;
+        }
+        [data-bs-theme="dark"] .alert-krem {
+            background: #1c293f;
+            border-color: rgba(229, 188, 98, 0.4);
+            color: #e2e8f0;
+        }
+        [data-bs-theme="dark"] .kotak-rincian {
+            background: #162235 !important;
+            border-color: rgba(229, 188, 98, 0.45) !important;
+        }
+        [data-bs-theme="dark"] .hero-home h1.text-black {
+            color: #f8fafc !important;
+        }
+        [data-bs-theme="dark"] .hero-home p.text-secondary,
+        [data-bs-theme="dark"] .hero-home small.text-secondary {
+            color: #cbd5e1 !important;
+        }
+        [data-bs-theme="dark"] .main-content [style*="background:#fffaf0"],
+        [data-bs-theme="dark"] .main-content [style*="background: #fffaf0"] {
+            background: #1b2a41 !important;
+            border-color: rgba(229, 188, 98, 0.4) !important;
+        }
+        [data-bs-theme="dark"] .konten-dalam .form-control,
+        [data-bs-theme="dark"] .konten-dalam .form-select,
+        [data-bs-theme="dark"] .modal-tema .form-control,
+        [data-bs-theme="dark"] .modal-tema .form-select {
+            background-color: #0f1724;
+            color: #f1f5f9;
+            border-color: #324461;
+        }
+        [data-bs-theme="dark"] .konten-dalam .form-control::placeholder,
+        [data-bs-theme="dark"] .modal-tema .form-control::placeholder {
+            color: #7c8fa8;
         }
 
         .card-grid {
@@ -379,6 +872,7 @@
                 min-height: var(--topbar-height);
                 padding: 12px 0;
             }
+            body.sidebar-collapsed .sidebar-logo { justify-content: center; gap: 0; }
             body.sidebar-collapsed .sidebar-logo-text { display: none; }
             body.sidebar-collapsed .sidebar-collapse-btn i { transform: rotate(180deg); }
 
@@ -399,158 +893,8 @@
             body.sidebar-collapsed .sidebar-user { justify-content: center; }
             body.sidebar-collapsed .sidebar-user-info { display: none; }
         }
-
-        /* ===== MOBILE / TABLET (<=992px) ===== */
-        @media (max-width: 992px) {
-            body,
-            body.sidebar-collapsed { padding-left: 0; }
-
-            .sidebar {
-                width: min(var(--sidebar-width), 85vw);
-                transform: translateX(-100%);
-                box-shadow: none;
-            }
-            body.sidebar-open .sidebar {
-                transform: translateX(0);
-                box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
-            }
-            body.sidebar-open .sidebar-overlay { display: block; }
-            body.sidebar-open { overflow: hidden; }
-
-            .sidebar-collapse-btn { display: none; }
-            .sidebar-close-btn { display: flex; }
-
-            .topbar-mobile-toggle {
-                display: flex;
-                align-items: center;
-                justify-content: center;
-            }
-            .topbar { padding: 0 16px; }
-            .main-content { padding: 16px; }
-        }
-
-        @media (max-width: 576px) {
-            .topbar-title { font-size: 0.95rem; }
-            .topbar-icon-btn { width: 36px; height: 36px; }
-            .topbar-profile { padding: 4px; }
-            .topbar-profile-info,
-            .topbar-profile > .fa-chevron-down { display: none; }
-            .topbar-breadcrumb { display: none; }
-        }
-        /* ===== DARK MODE ===== */
-[data-bs-theme="dark"] {
-    --sidebar-bg: #1e293b;
-    --sidebar-border: #334155;
-    --sidebar-text: #94a3b8;
-    --sidebar-text-active: #60a5fa;
-    --sidebar-hover-bg: #334155;
-    --sidebar-active-bg: #1e3a5f;
-}
-
-[data-bs-theme="dark"] body {
-    background: #0f172a;
-    color: #e2e8f0;
-}
-
-[data-bs-theme="dark"] .sidebar {
-    background: var(--sidebar-bg);
-    border-right-color: var(--sidebar-border);
-}
-
-[data-bs-theme="dark"] .sidebar-brand,
-[data-bs-theme="dark"] .sidebar-footer {
-    border-color: var(--sidebar-border);
-}
-
-[data-bs-theme="dark"] .sidebar-logo {
-    color: #e2e8f0;
-}
-
-[data-bs-theme="dark"] .sidebar-collapse-btn,
-[data-bs-theme="dark"] .sidebar-close-btn {
-    background: #334155;
-    color: #60a5fa;
-}
-[data-bs-theme="dark"] .sidebar-collapse-btn:hover,
-[data-bs-theme="dark"] .sidebar-close-btn:hover {
-    background: #475569;
-}
-
-[data-bs-theme="dark"] .sidebar-link {
-    color: var(--sidebar-text);
-}
-[data-bs-theme="dark"] .sidebar-link:hover {
-    background: var(--sidebar-hover-bg);
-    color: var(--sidebar-text-active);
-}
-[data-bs-theme="dark"] .sidebar-item.active > .sidebar-link {
-    background: var(--sidebar-active-bg);
-    color: var(--sidebar-text-active);
-}
-
-[data-bs-theme="dark"] .sidebar-submenu li a {
-    color: #94a3b8;
-}
-[data-bs-theme="dark"] .sidebar-submenu li a:hover {
-    background: var(--sidebar-hover-bg);
-    color: var(--sidebar-text-active);
-}
-
-[data-bs-theme="dark"] .sidebar-user-name {
-    color: #e2e8f0;
-}
-[data-bs-theme="dark"] .sidebar-user-role {
-    color: #64748b;
-}
-
-[data-bs-theme="dark"] .topbar {
-    background: rgba(30, 41, 59, 0.85);
-    border-bottom-color: var(--sidebar-border);
-}
-[data-bs-theme="dark"] .topbar-title {
-    color: #e2e8f0;
-}
-[data-bs-theme="dark"] .topbar-breadcrumb {
-    color: #64748b;
-}
-[data-bs-theme="dark"] .topbar-breadcrumb a {
-    color: #94a3b8;
-}
-[data-bs-theme="dark"] .topbar-icon-btn {
-    color: #94a3b8;
-}
-[data-bs-theme="dark"] .topbar-icon-btn:hover {
-    background: #334155;
-    color: #60a5fa;
-}
-[data-bs-theme="dark"] .topbar-profile:hover {
-    background: #334155;
-    border-color: var(--sidebar-border);
-}
-[data-bs-theme="dark"] .topbar-profile-name {
-    color: #e2e8f0;
-}
-
-[data-bs-theme="dark"] .card {
-    background: #1e293b;
-    border-color: #334155;
-    color: #e2e8f0;
-}
-
-[data-bs-theme="dark"] .topbar-mobile-toggle {
-    color: #60a5fa;
-}
-[data-bs-theme="dark"] .topbar-mobile-toggle:hover {
-    background: #334155;
-}
-
-/* Switch label di dark mode */
-[data-bs-theme="dark"] .form-check-label {
-    color: #e2e8f0 !important;
-}
-
-/* ===== PROFILE DROPDOWN ===== */
-.topbar-profile-wrapper {
+        /* ===== DROPDOWN PROFILE ===== */
+        .topbar-profile-wrapper {
     position: relative;
 }
 
@@ -667,49 +1011,44 @@
     font-size: 0.9rem;
 }
 
-/* Dark mode */
-[data-bs-theme="dark"] .profile-dropdown {
-    background: #1e293b;
-    border-color: #334155;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-}
 
-[data-bs-theme="dark"] .profile-dropdown-name {
-    color: #e2e8f0;
-}
+        /* ===== MOBILE / TABLET (<=992px) ===== */
+        @media (max-width: 992px) {
+            body,
+            body.sidebar-collapsed { padding-left: 0; }
 
-[data-bs-theme="dark"] .profile-dropdown-email {
-    color: #64748b;
-}
+            .sidebar {
+                width: min(var(--sidebar-width), 85vw);
+                transform: translateX(-100%);
+                box-shadow: none;
+            }
+            body.sidebar-open .sidebar {
+                transform: translateX(0);
+                box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+            }
+            body.sidebar-open .sidebar-overlay { display: block; }
+            body.sidebar-open { overflow: hidden; }
 
-[data-bs-theme="dark"] .profile-dropdown-divider {
-    background: #334155;
-}
+            .sidebar-collapse-btn { display: none; }
+            .sidebar-close-btn { display: flex; }
 
-[data-bs-theme="dark"] .profile-dropdown-item {
-    color: #cbd5e1;
-}
+            .topbar-mobile-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+            .topbar { padding: 0 16px; }
+            .main-content { padding: 16px; }
+        }
 
-[data-bs-theme="dark"] .profile-dropdown-item:hover {
-    background: #334155;
-    color: #60a5fa;
-}
-
-[data-bs-theme="dark"] .profile-dropdown-item.danger {
-    color: #f87171;
-}
-
-[data-bs-theme="dark"] .profile-dropdown-item.danger:hover {
-    background: #3f1d1d;
-    color: #fca5a5;
-}
-
-/* Di mobile, sesuaikan posisi dropdown */
-@media (max-width: 576px) {
-    .profile-dropdown {
-        width: 220px;
-    }
-}
+        @media (max-width: 576px) {
+            .topbar-title { font-size: 0.95rem; }
+            .topbar-icon-btn { width: 36px; height: 36px; }
+            .topbar-profile { padding: 4px; }
+            .topbar-profile-info,
+            .topbar-profile > .fa-chevron-down { display: none; }
+            .topbar-breadcrumb { display: none; }
+        }
     </style>
 
     @stack('styles')
@@ -720,7 +1059,7 @@
         <div class="sidebar-brand">
             <a href="/home" class="sidebar-logo">
                 <img class="logoNav rounded-3" src="{{ asset('images/Logo MySerti.png') }}" alt="Logo">
-                <span class="text-brand"><span>My</span>Serti</span>
+                <span class="text-brand sidebar-logo-text"><span>My</span>Serti</span>
             </a>
             <button class="sidebar-collapse-btn" id="sidebarCollapseBtn" title="Collapse">
                 <i class="fas fa-angles-left"></i>
@@ -768,14 +1107,14 @@
                         <li><a href="/sertifikat/penerima"><i class="far fa-circle"></i> Penerima</a></li>
                     </ul>
                 </li>
-
-                {{-- <li class="sidebar-item {{ request()->is('users*') ? 'active' : '' }}">
+                @if(auth()->user()->email == env('MAIL_FROM_ADDRESS'))
+                <li class="sidebar-item {{ request()->is('users*') ? 'active' : '' }}">
                     <a href="/users" class="sidebar-link" data-tooltip="Pengguna">
                         <i class="fas fa-users"></i>
                         <span>Pengguna</span>
                     </a>
-                </li> --}}
-
+                </li>
+                @endif
                 <li class="sidebar-item {{ request()->is('pengaturan*') ? 'active' : '' }}">
                     <a href="/pengaturan" class="sidebar-link" data-tooltip="Pengaturan">
                         <i class="fas fa-cog"></i>
@@ -800,21 +1139,11 @@
         </nav>
         <div class="sidebar-footer">
             <div class="sidebar-user">
-                <div class="sidebar-avatar">
-    @auth
-    @if(auth()->user()->foto)
-        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
-    @else
-        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-    @endif
-    @endauth
-</div>
-                @auth
+                <div class="sidebar-avatar">A</div>
                 <div class="sidebar-user-info">
-                    <div class="sidebar-user-name">{{auth()->user()->name}}</div>
-                    <div class="sidebar-user-role">{!!'@'!!}{{auth()->user()->username}}</div>
+                    <div class="sidebar-user-name">Admin</div>
+                    <div class="sidebar-user-role">Owner</div>
                 </div>
-                @endauth
             </div>
         </div>
     </aside>
@@ -836,74 +1165,72 @@
             </div>
 
             <div class="topbar-right">
-                 <div class="mx-3 form-check form-switch d-flex align-items-center gap-2">
-    <input class="form-check-input" type="checkbox" role="switch" id="themeSwitcher">
-    <label class="form-check-label text-body mb-0" for="themeSwitcher" id="themeLabel">
-        <i class="fas fa-sun"></i> <span>light</span>
-    </label>
-</div>
-                <button class="topbar-icon-btn" title="Notifikasi">
+                <div class="mx-2 form-check form-switch theme-switcher-wrap">
+                    <input class="form-check-input" type="checkbox" role="switch" id="themeSwitcher" onchange="updateTheme(this)">
+                    <label class="form-check-label" for="themeSwitcher">light</label>
+                </div>
+                {{-- <button class="topbar-icon-btn" title="Notifikasi">
                     <i class="far fa-bell"></i>
                     <span class="badge-dot"></span>
                 </button>
                 <button class="topbar-icon-btn" title="Bantuan">
                     <i class="far fa-question-circle"></i>
-                </button>
+                </button> --}}
                 @if(auth()->check())
-<div class="topbar-profile-wrapper">
-    <button type="button" class="topbar-profile" id="profileDropdownBtn" aria-haspopup="true" aria-expanded="false">
-<div class="sidebar-avatar">
-    @auth
-    @if(auth()->user()->foto)
-        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
-    @else
-        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-    @endif
-    @endauth
-</div>        <div class="topbar-profile-info">
-            <div class="topbar-profile-name">{{ auth()->user()->name }}</div>
-        </div>
-        <i class="fas fa-chevron-down profile-chevron"></i>
-    </button>
-
-    <div class="profile-dropdown" id="profileDropdown">
-        <div class="profile-dropdown-header">
-<div class="sidebar-avatar">
-    @auth
-    @if(auth()->user()->foto)
-        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
-    @else
-        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-    @endif
-    @endauth
-</div>   
-        @auth         
-            <div class="profile-dropdown-user">
-                <div class="profile-dropdown-name">{{ auth()->user()->name }}</div>
-                <div class="profile-dropdown-email">{{ auth()->user()->email }}</div>
-            </div>
-            @endauth
-        </div>
-        <div class="profile-dropdown-divider"></div>
-        <a href="{{ url('/pengaturan') }}" class="profile-dropdown-item">
-            <i class="fas fa-user"></i>
-            <span>Profil</span>
-        </a>
-        <form action="{{ url('/logout') }}" method="POST" class="m-0">
-            @csrf
-            <button type="submit" class="profile-dropdown-item">
-                <i class="fas fa-sign-out-alt"></i>
-                <span>Logout</span>
-            </button>
-        </form>
-        <div class="profile-dropdown-divider"></div>
-        <button type="button" class="profile-dropdown-item danger" id="btnDeleteAccount">
-            <i class="fas fa-trash-alt"></i>
-            <span>Hapus Akun</span>
-        </button>
-    </div>
-</div>
-@endif
+                    <div class="topbar-profile-wrapper">
+                        <button type="button" class="topbar-profile" id="profileDropdownBtn" aria-haspopup="true" aria-expanded="false">
+                            <div class="sidebar-avatar">
+                                @auth
+                                    @if(auth()->user()->foto)
+                                        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
+                                    @else
+                                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                    @endif
+                                @endauth
+                            </div>        
+                            <div class="topbar-profile-info">
+                                <div class="topbar-profile-name">{{ auth()->user()->name }}</div>
+                            </div>
+                            <i class="fas fa-chevron-down profile-chevron"></i>
+                        </button>
+                        <div class="profile-dropdown" id="profileDropdown">
+                            <div class="profile-dropdown-header">
+                                <div class="sidebar-avatar">
+                                    @auth
+                                        @if(auth()->user()->foto)
+                                            <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
+                                        @else
+                                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                                        @endif
+                                    @endauth
+                                </div>   
+                                @auth         
+                                    <div class="profile-dropdown-user">
+                                        <div class="profile-dropdown-name">{{ auth()->user()->name }}</div>
+                                        <div class="profile-dropdown-email">{{ auth()->user()->email }}</div>
+                                    </div>
+                                @endauth
+                            </div>
+                            <div class="profile-dropdown-divider"></div>
+                            <a href="{{ url('/pengaturan') }}" class="profile-dropdown-item">
+                                <i class="fas fa-user"></i>
+                                <span>Profil</span>
+                            </a>
+                            <form action="{{ url('/logout') }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="profile-dropdown-item">
+                                    <i class="fas fa-sign-out-alt"></i>
+                                    <span>Logout</span>
+                                </button>
+                            </form>
+                            <div class="profile-dropdown-divider"></div>
+                            <button type="button" class="profile-dropdown-item danger" id="btnDeleteAccount">
+                                <i class="fas fa-trash-alt"></i>
+                                <span>Hapus Akun</span>
+                            </button>
+                        </div>
+                    </div>
+                @endif
             </div>
         </div>
 
@@ -999,35 +1326,29 @@
         document.querySelectorAll('.sidebar-link:not(.has-submenu), .sidebar-submenu a').forEach(link => {
             link.addEventListener('click', () => { if (isMobile()) closeSidebar(); });
         });
-        // ===== THEME SWITCHER =====
-(function initTheme() {
-    const htmlEl  = document.documentElement;
-    const cb      = document.getElementById('themeSwitcher');
-    const labelEl = document.getElementById('themeLabel');
 
-    if (!cb || !labelEl) return;
+        // ===== THEME SWITCHER (LIGHT / DARK) =====
+        function updateTheme(checkbox) {
+            const isChecked = checkbox.checked;
+            const htmlElement = document.documentElement;
+            const theme = isChecked ? 'dark' : 'light';
+            htmlElement.setAttribute('data-bs-theme', theme);
+            const label = document.querySelector('label[for="themeSwitcher"]');
+            if (label) label.textContent = theme;
+            localStorage.setItem('theme', theme);
+        }
 
-    const applyTheme = (theme) => {
-        htmlEl.setAttribute('data-bs-theme', theme);
-        cb.checked = (theme === 'dark');
-        labelEl.innerHTML = theme === 'dark'
-            ? '<i class="fas fa-moon"></i> <span>dark</span>'
-            : '<i class="fas fa-sun"></i> <span>light</span>';
-        localStorage.setItem('theme', theme);
-    };
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            const htmlElement = document.documentElement;
+            const checkbox = document.getElementById('themeSwitcher');
+            const label = document.querySelector('label[for="themeSwitcher"]');
+            htmlElement.setAttribute('data-bs-theme', savedTheme);
+            if (checkbox) checkbox.checked = savedTheme === 'dark';
+            if (label) label.textContent = savedTheme;
+        });
 
-    // Restore tema dari localStorage saat load
-    const saved = localStorage.getItem('theme') || 'light';
-    applyTheme(saved);
-
-    // Listener saat toggle diklik
-    cb.addEventListener('change', () => {
-        applyTheme(cb.checked ? 'dark' : 'light');
-    });
-})();
-
-// ===== PROFILE DROPDOWN =====
-(function initProfileDropdown() {
+        (function initProfileDropdown() {
     const wrapper = document.querySelector('.topbar-profile-wrapper');
     const btn     = document.getElementById('profileDropdownBtn');
     if (!wrapper || !btn) return;

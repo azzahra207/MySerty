@@ -389,7 +389,8 @@
                                         data-bs-target="#modalEdit"
                                         data-id="{{ $d->id }}"
                                         data-nama="{{ $d->NamaPenerima }}"
-                                        data-nomor="{{ $d->NomorSertifikat }}">
+                                        data-nomor="{{ $d->NomorSertifikat }}"
+                                        data-email="{{ $d->Email }}">
                                     <i class="bi bi-pencil me-1"></i> Edit
                                 </button>
                                 <form action="{{ route('penerima.destroy', $d->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Hapus data penerima ini?')">
@@ -442,6 +443,10 @@
                     <label class="form-label">Nomor Sertifikat</label>
                     <input type="text" name="NomorSertifikat" id="editNomor" class="form-control font-monospace" required>
                 </div>
+                <div class="mb-3">
+                    <label class="form-label">Email Penerima</label>
+                    <input type="text" name="Email" id="editEmail" class="form-control font-monospace" required>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="submit" class="btn btn-success">
@@ -463,9 +468,11 @@ document.addEventListener('DOMContentLoaded', function() {
         const id = button.getAttribute('data-id');
         const nama = button.getAttribute('data-nama');
         const nomor = button.getAttribute('data-nomor');
+        const email = button.getAttribute('data-email');
 
         document.getElementById('editNama').value = nama;
         document.getElementById('editNomor').value = nomor;
+        document.getElementById('editEmail').value = email;
 
         const actionTemplate = formEdit.getAttribute('data-action-template');
         formEdit.action = actionTemplate.replace('__ID__', id);

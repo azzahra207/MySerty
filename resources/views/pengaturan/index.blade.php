@@ -26,11 +26,13 @@
     $user = auth()->user();
     $openPasswordTab = $errors->password->any() || session('tab') === 'password';
 @endphp
+<section class="m-3">
 
 <div class="row g-4">
-    {{-- Kartu profil ringkas --}}
     <div class="col-lg-4">
         <div class="card shadow-sm text-center h-100">
+                <h5 class="heading-halaman mb-3">Pengaturan Akun</h5>
+
             <div class="card-body py-4">
                 <div class="d-flex justify-content-center mb-3">
                     @if($user->foto)
@@ -69,102 +71,100 @@
 
     {{-- Form pengaturan --}}
     <div class="col-lg-8">
-        <div class="card shadow-sm settings-card">
-            <div class="card-body">
+        
+    <div class="kartu-tema">
 
-                @if(session('success'))
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        {{ session('success') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                    </div>
-                @endif
+    @if(session('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            {{ session('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    @endif
 
-                <ul class="nav nav-tabs mb-4">
-                    <li class="nav-item">
-                        <button class="nav-link {{ $openPasswordTab ? '' : 'active' }}" data-bs-toggle="tab" data-bs-target="#tabProfil" type="button">Profil</button>
-                    </li>
-                    <li class="nav-item">
-                        <button class="nav-link {{ $openPasswordTab ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabPassword" type="button">Password</button>
-                    </li>
-                </ul>
+    <ul class="nav nav-tabs nav-tabs-tema mb-4">
+        <li class="nav-item">
+            <button class="nav-link {{ $openPasswordTab ? '' : 'active' }}" data-bs-toggle="tab" data-bs-target="#tabProfil" type="button">Profil</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link {{ $openPasswordTab ? 'active' : '' }}" data-bs-toggle="tab" data-bs-target="#tabPassword" type="button">Password</button>
+        </li>
+    </ul>
 
-                <div class="tab-content">
-                    {{-- TAB PROFIL --}}
-                    <div class="tab-pane fade {{ $openPasswordTab ? '' : 'show active' }}" id="tabProfil">
-                        <form action="{{ route('pengaturan.profil') }}" method="POST" enctype="multipart/form-data">
-                            @csrf @method('PUT')
+    <div class="tab-content">
+        <div class="tab-pane fade {{ $openPasswordTab ? '' : 'show active' }}" id="tabProfil">
+            <form action="{{ route('pengaturan.profil') }}" method="POST" enctype="multipart/form-data" class="col-md-6">
+                @csrf @method('PUT')
 
-                            <div class="mb-3">
-                                <label class="form-label">Foto Profil</label>
-                                <input type="file" name="foto" id="fotoInput" accept="image/png,image/jpeg,image/webp"
-                                       class="form-control @error('foto') is-invalid @enderror">
-                                <div class="form-text">JPG, PNG, atau WEBP. Maksimal 2 MB.</div>
-                                @error('foto') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Nama</label>
-                                    <input type="text" name="name" value="{{ old('name', $user->name) }}"
-                                           class="form-control @error('name') is-invalid @enderror">
-                                    @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">Username</label>
-                                    <input type="text" name="username" value="{{ old('username', $user->username) }}"
-                                           class="form-control @error('username') is-invalid @enderror">
-                                    @error('username') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                                </div>
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Email</label>
-                                <input type="email" name="email" value="{{ old('email', $user->email) }}"
-                                       class="form-control @error('email') is-invalid @enderror">
-                                @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
-                            </div>
-
-                            <button class="btn btn-success">Simpan Profil</button>
-                        </form>
-                    </div>
-
-                    {{-- TAB PASSWORD --}}
-                    <div class="tab-pane fade {{ $openPasswordTab ? 'show active' : '' }}" id="tabPassword">
-                        <form action="{{ route('pengaturan.password') }}" method="POST">
-                            @csrf @method('PUT')
-
-                            <div class="mb-3">
-                                <label class="form-label">Password Lama</label>
-                                <input type="password" name="current_password"
-                                       class="form-control @if($errors->password->has('current_password')) is-invalid @endif">
-                                @if($errors->password->has('current_password'))
-                                    <div class="invalid-feedback">{{ $errors->password->first('current_password') }}</div>
-                                @endif
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Password Baru</label>
-                                <input type="password" name="password"
-                                       class="form-control @if($errors->password->has('password')) is-invalid @endif">
-                                <div class="form-text">Minimal 8 karakter.</div>
-                                @if($errors->password->has('password'))
-                                    <div class="invalid-feedback">{{ $errors->password->first('password') }}</div>
-                                @endif
-                            </div>
-
-                            <div class="mb-3">
-                                <label class="form-label">Konfirmasi Password Baru</label>
-                                <input type="password" name="password_confirmation" class="form-control">
-                            </div>
-
-                            <button class="btn btn-success">Ubah Password</button>
-                        </form>
-                    </div>
+                <div class="mb-3">
+                    <label class="form-label">Foto Profil</label>
+                    <input type="file" name="foto" id="fotoInput" accept="image/png,image/jpeg,image/webp"
+                           class="form-control @error('foto') is-invalid @enderror">
+                    <div class="form-text">JPG, PNG, atau WEBP. Maksimal 2 MB.</div>
+                    @error('foto') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
-            </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nama</label>
+                    <input type="text" name="name" value="{{ old('name', $user->name) }}"
+                           class="form-control @error('name') is-invalid @enderror">
+                    @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" value="{{ old('username', $user->username) }}"
+                           class="form-control @error('username') is-invalid @enderror">
+                    @error('username') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" value="{{ old('email', $user->email) }}"
+                           class="form-control @error('email') is-invalid @enderror">
+                    @error('email') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <button class="btn btn-emas px-4">Simpan Profil</button>
+            </form>
+        </div>
+
+        <div class="tab-pane fade {{ $openPasswordTab ? 'show active' : '' }}" id="tabPassword">
+            <form action="{{ route('pengaturan.password') }}" method="POST" class="col-md-6">
+                @csrf @method('PUT')
+
+                <div class="mb-3">
+                    <label class="form-label">Password Lama</label>
+                    <input type="password" name="current_password"
+                           class="form-control @if($errors->password->has('current_password')) is-invalid @endif">
+                    @if($errors->password->has('current_password'))
+                        <div class="invalid-feedback">{{ $errors->password->first('current_password') }}</div>
+                    @endif
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password Baru</label>
+                    <input type="password" name="password"
+                           class="form-control @if($errors->password->has('password')) is-invalid @endif">
+                    <div class="form-text">Minimal 8 karakter.</div>
+                    @if($errors->password->has('password'))
+                        <div class="invalid-feedback">{{ $errors->password->first('password') }}</div>
+                    @endif
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Konfirmasi Password</label>
+                    <input type="password" name="password_confirmation" class="form-control">
+                </div>
+
+                <button class="btn btn-emas px-4">Ubah Password</button>
+            </form>
         </div>
     </div>
 </div>
+    </div>
+</div>
+    
+</section>
 @endsection
 
 @push('scripts')

@@ -31,6 +31,7 @@ class SertifikatController extends Controller
         'A5'     => [794, 559],
         'Letter' => [1056, 816],
     ];
+    private const SYS_COLS = ['NamaPenerima', 'NomorSertifikat', 'Email'];
 
     /* ======================= RESOURCE ======================= */
 
@@ -56,7 +57,7 @@ class SertifikatController extends Controller
         $orgIds = $this->orgIds();
         $search = $request->input('search');
         
-        // Ambil data untuk dropdown
+        // Ambil data private untuk dropdown
         $myOrganizations = Organization::whereIn('id', $orgIds)->get();
         $myTemplates = Certificates::whereIn('id_Organisasi', $orgIds)->get();
         $templateIds = $myTemplates->pluck('id');
@@ -139,8 +140,14 @@ class SertifikatController extends Controller
         [$w, $h] = $this->dimensions($sertifikat);
 
         $rows = $sertifikat->details()->orderBy('id')->get()
-            ->map(fn ($d) => (object) $this->asArray($d->Elemen)) // object -> selalu {} di JSON
-            ->values();
+        ->map(function ($d) {
+            $el = $this->asArray($d->Elemen);
+            foreach (self::SYS_COLS as $k) {
+                if (! array_key_exists($k, $el)) $el[$k] = $d->{$k} ?? '';
+            }
+            return (object) $el;
+        })
+        ->values();
 
         $project = [
             'name'       => $sertifikat->Judul,
@@ -166,6 +173,7 @@ class SertifikatController extends Controller
         DetailsCertificate::where('id',$id)->update([
             'NamaPenerima' => $request['NamaPenerima'],
             'NomorSertifikat' => $request['NomorSertifikat'],
+            'Email' => $request['Email'],
         ]);
         return redirect()->to('/sertifikat/penerima')->with('success','Data penerima berhasil diupdate');
     }
@@ -308,15 +316,16 @@ class SertifikatController extends Controller
 
             $fields = $this->currentFields($sertifikat);
             $labels = $this->dataLabelsFrom($fields);
-            if (! $labels) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Template belum punya elemen teks. Tambahkan elemen dan simpan dulu.',
-                ], 422);
-            }
+            $allCols = array_merge(self::SYS_COLS, $labels);
+            // if (! $labels) {
+            //     return response()->json([
+            //         'success' => false,
+            //         'message' => 'Template belum punya elemen teks. Tambahkan elemen dan simpan dulu.',
+            //     ], 422);
+            // }
 
             $labelByKey = [];
-            foreach ($labels as $l) {
+            foreach (array_merge(self::SYS_COLS, $labels) as $l) {
                 $labelByKey[$this->norm($l)] = $l;
             }
 
@@ -357,11 +366,11 @@ class SertifikatController extends Controller
                 fclose($handle);
                 return response()->json([
                     'success' => false,
-                    'message' => 'Header CSV tidak cocok dengan label elemen. Label template: ' . implode(', ', $labels),
+                    'message' => 'Header CSV tidak cocok dengan label elemen. Label template: ' . implode(', ', $allCols),
                 ], 422);
             }
 
-            $nameLabel = $this->nameLabel($labels);
+            // $nameLabel = $this->nameLabel($labels);
             $rows      = [];
             $failed    = 0;
             $errors    = [];
@@ -378,7 +387,7 @@ class SertifikatController extends Controller
                     break;
                 }
 
-                $values = array_fill_keys($labels, '');
+                $values = array_fill_keys($allCols, '');
 
                 foreach ($colMap as $i => $key) {
                     $val = trim($this->utf8($row[$i] ?? ''));
@@ -388,12 +397,6 @@ class SertifikatController extends Controller
 
                     // Masukkan nilai ke key yang sesuai (label teks atau @id QR)
                     $values[$key] = Str::limit($val, 500, '');
-                }
-
-                if ($nameLabel && $values[$nameLabel] === '') {
-                    $failed++;
-                    $errors[] = "Baris {$rowNum}: kolom \"{$nameLabel}\" kosong";
-                    continue;
                 }
 
                 $rows[] = $values;
@@ -438,7 +441,6 @@ class SertifikatController extends Controller
 
         $fields = $this->currentFields($sertifikat);
         $labels = $this->dataLabelsFrom($fields);
-        abort_if(! $labels, 422, 'Template belum punya elemen teks.');
 
         // Ambil header QR (Pakai Label + " (QR)")
         $qrHeaders = collect($fields)
@@ -448,7 +450,7 @@ class SertifikatController extends Controller
             ->all();
 
         // Gabungkan header teks dan QR
-        $headers = array_merge($labels, $qrHeaders);
+       $headers = array_merge(self::SYS_COLS, $labels, $qrHeaders);
 
         $namaFile = 'template-import-' . Str::slug($sertifikat->Judul ?: 'sertifikat') . '.xlsx';
 
@@ -517,6 +519,7 @@ class SertifikatController extends Controller
             ]),
         };
     }
+
 
     /** Samakan format lama ({label,tipe,x,y}) dan baru, isi default, dan bersihkan nilainya. */
     private function normalizeField(array $f, int $i = 0): array
@@ -600,16 +603,19 @@ class SertifikatController extends Controller
 
     /** Label elemen teks (bukan teks tetap) = kolom data penerima. */
     private function dataLabelsFrom(array $fields): array
-    {
-        return collect($fields)
-            ->filter(fn ($f) => ($f['type'] ?? 'text') === 'text' && empty($f['static']))
-            ->pluck('label')
-            ->map(fn ($l) => trim((string) $l))
-            ->filter()
-            ->unique()
-            ->values()
-            ->all();
-    }
+{
+    $sys = array_map(fn ($c) => $this->norm($c), self::SYS_COLS);
+
+    return collect($fields)
+        ->filter(fn ($f) => ($f['type'] ?? 'text') === 'text' && empty($f['static']))
+        ->pluck('label')
+        ->map(fn ($l) => trim((string) $l))
+        ->filter()
+        ->reject(fn ($l) => in_array($this->norm($l), $sys, true))
+        ->unique()
+        ->values()
+        ->all();
+}
 
     private function nameLabel(array $labels): ?string
     {
@@ -636,71 +642,92 @@ class SertifikatController extends Controller
      *   Elemen          = JSON {label: nilai} untuk semua elemen teks
      */
     private function syncRecipients(Certificates $c, array $rows, array $fields, array $owned = [], array &$newFiles = []): array
-    {
-        $labels    = $this->dataLabelsFrom($fields);
-        $kode      = optional($c->organization)->Kode ?: 'CERT';
-        $year      = now()->year;
-        $nameLabel = $this->nameLabel($labels);
-        $noLabel   = collect($labels)->first(fn ($l) => in_array($this->norm($l), ['no', 'nomor', 'nomorsertifikat'], true));
-        $extras    = array_values(array_filter($fields, fn ($f) => in_array($f['type'] ?? '', ['image', 'qrcode'], true)));
+{
+    $labels     = $this->dataLabelsFrom($fields);   
+    $firstLabel = $labels[0] ?? null;               
+    $kode       = optional($c->organization)->Kode ?: 'CERT';
+    $year       = now()->year;
+    $extras     = array_values(array_filter($fields, fn ($f) => in_array($f['type'] ?? '', ['image', 'qrcode'], true)));
 
-        $c->details()->delete();
+    $c->details()->delete();
 
-        $insert = [];
-        $map    = []; // index baris input => [kunci => path] (untuk gambar)
-        $kept   = []; // semua path gambar penerima yang dipakai
-        $n      = 0;
+    $insert = [];
+    $map    = [];
+    $kept   = [];
+    $n      = 0;
 
-        foreach ($rows as $idx => $row) {
-            $values = [];
-            foreach ($labels as $l) {
-                $values[$l] = Str::limit(trim($this->rowValue($row, $l)), 500, '');
-            }
+    foreach ($rows as $idx => $row) {
+        $values = [];
+        foreach ($labels as $l) {
+            $values[$l] = Str::limit(trim($this->rowValue($row, $l)), 500, '');
+        }
 
-            $nama = $nameLabel ? $values[$nameLabel] : '';
-            if ($nama === '') {
-                continue; // baris tanpa nama dilewati
-            }
-            $n++;
+        // nilai yang DIKETIK user (mentah)
+        $namaRaw  = Str::limit(trim($this->rowValue($row, 'NamaPenerima')), 255, '');
+        $nomorRaw = Str::limit(trim($this->rowValue($row, 'NomorSertifikat')), 255, '');
+        $emailRaw = Str::limit(trim($this->rowValue($row, 'Email')), 255, '');
 
-            foreach ($extras as $f) {
-                $key = '@' . $f['id'];
-                $raw = isset($row[$key]) && is_scalar($row[$key]) ? trim((string) $row[$key]) : '';
+        $hasExtra = false;
+        foreach ($extras as $f) {
+            if (! empty($row['@' . $f['id']])) { $hasExtra = true; break; }
+        }
 
-                if ($f['type'] === 'image') {
-                    if (str_starts_with($raw, 'data:image/')) {
-                        $raw = $this->storeDataUrl($raw, 'certificates/recipients', 2 * 1024 * 1024, 'Gambar penerima');
-                        $newFiles[] = $raw;
-                    } elseif (! in_array($raw, $owned, true)) {
-                        $raw = ''; // path asing -> dibuang
-                    }
-                    if ($raw !== '') {
-                        $map[$idx][$key] = $raw;
-                        $kept[] = $raw;
-                    }
-                } else {
-                    $raw = Str::limit($raw, 500, '');
+        // baris kosong total -> lewati
+        if ($namaRaw === '' && $nomorRaw === '' && $emailRaw === ''
+            && ! array_filter($values, fn ($v) => $v !== '') && ! $hasExtra) {
+            continue;
+        }
+        $n++;
+
+        foreach ($extras as $f) {
+            $key = '@' . $f['id'];
+            $raw = isset($row[$key]) && is_scalar($row[$key]) ? trim((string) $row[$key]) : '';
+
+            if ($f['type'] === 'image') {
+                if (str_starts_with($raw, 'data:image/')) {
+                    $raw = $this->storeDataUrl($raw, 'certificates/recipients', 2 * 1024 * 1024, 'Gambar penerima');
+                    $newFiles[] = $raw;
+                } elseif (! in_array($raw, $owned, true)) {
+                    $raw = '';
                 }
-
-                if ($raw !== '') $values[$key] = $raw;
+                if ($raw !== '') {
+                    $map[$idx][$key] = $raw;
+                    $kept[] = $raw;
+                }
+            } else {
+                $raw = Str::limit($raw, 500, '');
             }
 
-            $insert[] = [
-                'id_Sertifikat'   => $c->id,
-                'NamaPenerima'    => $nama,
-                'NomorSertifikat' => ($noLabel && $values[$noLabel] !== '')
-                    ? $values[$noLabel]
-                    : sprintf('%03d/%s/%d', $n, $kode, $year),
-                'Elemen'          => json_encode($values, JSON_UNESCAPED_UNICODE),
-            ];
+            if ($raw !== '') $values[$key] = $raw;
         }
 
-        foreach (array_chunk($insert, 500) as $chunk) {
-            DetailsCertificate::insert($chunk);
-        }
+        // ---- rantai fallback ----
+        $nama = $namaRaw;
+        if ($nama === '' && $firstLabel !== null) $nama = $values[$firstLabel];   // elemen pertama
+        if ($nama === '') $nama = sprintf('%03d', $n);                            // 001, 002, ...
 
-        return ['map' => $map, 'kept' => $kept];
+        $nomor = $nomorRaw !== '' ? $nomorRaw : sprintf('%03d/%s/%d', $n, $kode, $year);
+
+        $insert[] = [
+            'id_Sertifikat'   => $c->id,
+            'NamaPenerima'    => $nama,
+            'NomorSertifikat' => $nomor,
+            'Email'           => $emailRaw !== '' ? $emailRaw : null,
+            // simpan nilai MENTAH kolom bawaan, supaya auto-nomor tidak "membeku" jadi teks tetap
+            'Elemen'          => json_encode(array_merge($values, [
+                'NamaPenerima'    => $namaRaw,
+                'NomorSertifikat' => $nomorRaw,
+                'Email'           => $emailRaw,
+            ]), JSON_UNESCAPED_UNICODE),
+        ];
     }
+
+    foreach (array_chunk($insert, 500) as $chunk) {
+        DetailsCertificate::insert($chunk);
+    }
+
+    return ['map' => $map, 'kept' => $kept];
+}
 
     private function rowValue(array $row, string $label): string
     {

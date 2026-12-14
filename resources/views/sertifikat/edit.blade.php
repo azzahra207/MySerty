@@ -12,12 +12,15 @@
 }
 
 .ed {
-    --ed-line: #e2e8f0;
-    --ed-primary: #2c7a4d;
-    --ed-sel: #e8f5ee;
+    --ed-line: #e5cf86;
+    --ed-primary: #1e2a3e;
+    --ed-gold: #e5bc62;
+    --ed-gold-hover: #d9ab4c;
+    --ed-sel: #fdf3dc;
     display: flex;
     flex-direction: column;
-    /* background: #fff; */
+    background: #fff;
+    color: #1e2a3e;
     font-size: 14px;
     height: calc(100vh - var(--topbar-height));
     height: calc(100dvh - var(--topbar-height));
@@ -30,7 +33,57 @@
     align-items: center;
     gap: 8px;
     padding: 0 14px;
+    background: #fffaf0;
     border-bottom: 1px solid var(--ed-line);
+}
+
+#saveBtn {
+    background: var(--ed-gold);
+    border-color: var(--ed-gold);
+    color: #1e2a3e;
+    font-weight: 600;
+}
+#saveBtn:hover {
+    background: var(--ed-gold-hover);
+    border-color: var(--ed-gold-hover);
+    color: #1e2a3e;
+}
+
+#exportBtn {
+    background: var(--ed-primary);
+    border-color: var(--ed-primary);
+    color: #fff;
+    font-weight: 600;
+}
+#exportBtn:hover {
+    background: #2c3e58;
+    border-color: #2c3e58;
+}
+
+#addTextBtn {
+    background: var(--ed-primary);
+    border-color: var(--ed-primary);
+    color: var(--ed-gold);
+    font-weight: 600;
+}
+#addTextBtn:hover {
+    background: #2c3e58;
+    border-color: #2c3e58;
+    color: var(--ed-gold);
+}
+
+#addImgBtn,
+#addQrBtn {
+    background: #fffaf0;
+    border-color: var(--ed-line);
+    color: #1e2a3e;
+    font-weight: 600;
+}
+#addImgBtn:hover,
+#addQrBtn:hover {
+    background: var(--ed-sel);
+    border-color: var(--ed-gold);
+    color: #1e2a3e;
 }
 
 #pname {
@@ -69,8 +122,8 @@
 
 .ed-left .nav-link.active {
     color: var(--ed-primary);
-    border-bottom-color: var(--ed-primary);
-    /* background: none; */
+    border-bottom-color: var(--ed-gold);
+    background: #fffaf0;
 }
 
 .ed-pane {
@@ -84,15 +137,15 @@
 }
 
 .fi.active {
-    border-color: var(--ed-primary) !important;
-    /* background: var(--ed-sel) !important; */
+    border-color: var(--ed-gold) !important;
+    background: var(--ed-sel) !important;
     color: #1e2a3e !important;
 }
 
 .chip {
-    border: 1px solid #cbd5e1;
-    /* background: #f1f5f9; */
-    color: #334155;
+    border: 1px solid var(--ed-line);
+    background: #fffaf0;
+    color: #8a6d1a;
     border-radius: 99px;
     padding: 1px 9px;
     font-size: 12px;
@@ -107,7 +160,8 @@
 .dtable th {
     position: sticky;
     top: 0;
-    /* background: #f8fafc; */
+    background: #fffaf0;
+    color: #1e2a3e;
     white-space: nowrap;
 }
 
@@ -126,11 +180,11 @@
     border: 0;
     border-radius: 0;
     min-width: 120px;
-    /* background: transparent; */
+    background: transparent;
 }
 
 .dtable tr.on td {
-    /* background: var(--ed-sel); */
+    background: var(--ed-sel);
 }
 
 .ed-center {
@@ -138,7 +192,7 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    /* background: #e9edf2; */
+    background: #f3ede0;
 }
 
 .ed-tool {
@@ -147,7 +201,7 @@
     gap: 8px;
     padding: 6px 14px;
     border-bottom: 1px solid var(--ed-line);
-    /* background: #f8fafc; */
+    background: #fffaf0;
     font-size: 13px;
 }
 
@@ -183,11 +237,11 @@
 }
 
 .fld:hover {
-    outline-color: #86c5a0;
+    outline-color: var(--ed-gold);
 }
 
 .fld.on {
-    outline: 2px dashed var(--ed-primary);
+    outline: 2px dashed var(--ed-gold);
 }
 
 .fld .in {
@@ -216,7 +270,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    /* background: #f1f5f9; */
+    background: #f1f5f9;
     color: #94a3b8;
     font: 12px sans-serif;
     border: 1px dashed #cbd5e1;
@@ -229,8 +283,8 @@
     bottom: -7px;
     width: 14px;
     height: 14px;
-    /* background: var(--ed-primary); */
-    border: 2px solid #fff;
+    background: var(--ed-gold);
+    border: 2px solid var(--ed-primary);
     border-radius: 3px;
     cursor: nwse-resize;
 }
@@ -239,73 +293,32 @@
     display: block;
 }
 
-#pFont option[value="Poppins"] {
-    font-family: 'Poppins', sans-serif;
-}
-#pFont option[value="Montserrat"] {
-    font-family: 'Montserrat', sans-serif;
-}
-#pFont option[value="Playfair Display"] {
-    font-family: 'Playfair Display', serif;
-}
-#pFont option[value="Lora"] {
-    font-family: 'Lora', serif;
-}
-#pFont option[value="Cinzel"] {
-    font-family: 'Cinzel', serif;
-}
-#pFont option[value="Pinyon Script"] {
-    font-family: 'Pinyon Script', cursive;
-}
-#pFont option[value="Dancing Script"] {
-    font-family: 'Dancing Script', cursive;
-}
-#pFont option[value="Arial"] {
-    font-family: 'Arial', sans-serif;
-}
-#pFont option[value="Times New Roman"] {
-    font-family: 'Times New Roman', serif;
-}
-#pFont option[value="Great Vibes"] {
-    font-family: 'Great Vibes', cursive;
-}
-#pFont option[value="Alex Brush"] {
-    font-family: 'Alex Brush', cursive;
-}
-#pFont option[value="Sacramento"] {
-    font-family: 'Sacramento', cursive;
-}
-#pFont option[value="Cormorant Garamond"] {
-    font-family: 'Cormorant Garamond', serif;
-}
-#pFont option[value="Merriweather"] {
-    font-family: 'Merriweather', serif;
-}
-#pFont option[value="Raleway"] {
-    font-family: 'Raleway', sans-serif;
-}
-#pFont option[value="Oswald"] {
-    font-family: 'Oswald', sans-serif;
-}
-#pFont option[value="Roboto"] {
-    font-family: 'Roboto', sans-serif;
-}
-#pFont option[value="Open Sans"] {
-    font-family: 'Open Sans', sans-serif;
-}
-#pFont option[value="Inter"] {
-    font-family: 'Inter', sans-serif;
-}
-#pFont option[value="Quicksand"] {
-    font-family: 'Quicksand', sans-serif;
-}
-#pFont option[value="Rubik"] {
-    font-family: 'Rubik', sans-serif;
-}
+#pFont option[value="Poppins"] { font-family: 'Poppins', sans-serif; }
+#pFont option[value="Montserrat"] { font-family: 'Montserrat', sans-serif; }
+#pFont option[value="Playfair Display"] { font-family: 'Playfair Display', serif; }
+#pFont option[value="Lora"] { font-family: 'Lora', serif; }
+#pFont option[value="Cinzel"] { font-family: 'Cinzel', serif; }
+#pFont option[value="Pinyon Script"] { font-family: 'Pinyon Script', cursive; }
+#pFont option[value="Dancing Script"] { font-family: 'Dancing Script', cursive; }
+#pFont option[value="Arial"] { font-family: 'Arial', sans-serif; }
+#pFont option[value="Times New Roman"] { font-family: 'Times New Roman', serif; }
+#pFont option[value="Great Vibes"] { font-family: 'Great Vibes', cursive; }
+#pFont option[value="Alex Brush"] { font-family: 'Alex Brush', cursive; }
+#pFont option[value="Sacramento"] { font-family: 'Sacramento', cursive; }
+#pFont option[value="Cormorant Garamond"] { font-family: 'Cormorant Garamond', serif; }
+#pFont option[value="Merriweather"] { font-family: 'Merriweather', serif; }
+#pFont option[value="Raleway"] { font-family: 'Raleway', sans-serif; }
+#pFont option[value="Oswald"] { font-family: 'Oswald', sans-serif; }
+#pFont option[value="Roboto"] { font-family: 'Roboto', sans-serif; }
+#pFont option[value="Open Sans"] { font-family: 'Open Sans', sans-serif; }
+#pFont option[value="Inter"] { font-family: 'Inter', sans-serif; }
+#pFont option[value="Quicksand"] { font-family: 'Quicksand', sans-serif; }
+#pFont option[value="Rubik"] { font-family: 'Rubik', sans-serif; }
 #pFont option {
     font-size: 16px;
     padding: 5px;
 }
+
 .vguide {
     position: absolute;
     top: 0;
@@ -345,6 +358,90 @@
         padding: 12px;
     }
 }
+
+/* ===== MODE GELAP EDITOR ===== */
+[data-bs-theme="dark"] .ed {
+    --ed-line: #2a3952;
+    --ed-primary: #e5bc62;
+    --ed-sel: #22324c;
+    background: #162235;
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] .ed-bar,
+[data-bs-theme="dark"] .ed-tool {
+    background: #141e2e;
+    border-color: #2a3952;
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] .ed-left {
+    background: #162235;
+    border-color: #2a3952;
+}
+[data-bs-theme="dark"] .ed-left .nav-link {
+    color: #9fb0c8;
+}
+[data-bs-theme="dark"] .ed-left .nav-link.active {
+    background: #1c293f;
+    color: #e5bc62;
+    border-bottom-color: #e5bc62;
+}
+[data-bs-theme="dark"] .ed-center {
+    background: #0e1623;
+}
+[data-bs-theme="dark"] #pname {
+    background: transparent;
+    color: #f8fafc;
+}
+[data-bs-theme="dark"] #exportBtn {
+    background: #253652;
+    border-color: #3c5174;
+    color: #f8fafc;
+}
+[data-bs-theme="dark"] .fi.active {
+    background: #22324c !important;
+    border-color: #e5bc62 !important;
+    color: #f8fafc !important;
+}
+[data-bs-theme="dark"] .chip {
+    background: #1c293f;
+    border-color: #324461;
+    color: #e5bc62;
+}
+[data-bs-theme="dark"] .dtable th {
+    background: #1c293f;
+    color: #e5bc62;
+}
+[data-bs-theme="dark"] .dtable tr.on td {
+    background: #22324c;
+}
+[data-bs-theme="dark"] .ed .form-control,
+[data-bs-theme="dark"] .ed .form-select {
+    background-color: #0f1724;
+    color: #f1f5f9;
+    border-color: #324461;
+}
+[data-bs-theme="dark"] .ed .btn-light {
+    background-color: #1c293f;
+    border-color: #324461 !important;
+    color: #e2e8f0;
+}
+[data-bs-theme="dark"] #addTextBtn {
+    background: #e5bc62;
+    border-color: #e5bc62;
+    color: #1e2a3e;
+}
+[data-bs-theme="dark"] #addImgBtn,
+[data-bs-theme="dark"] #addQrBtn {
+    background: #1c293f;
+    border-color: rgba(229, 188, 98, 0.45);
+    color: #e5bc62;
+}
+[data-bs-theme="dark"] #addImgBtn:hover,
+[data-bs-theme="dark"] #addQrBtn:hover {
+    background: #22324c;
+    border-color: #e5bc62;
+    color: #f8fafc;
+}
 </style>
 @endpush
 
@@ -357,6 +454,14 @@
         <input id="pname" class="form-control form-control-sm" aria-label="Judul sertifikat" value="{{ $project['name'] }}">
         <span id="status" class="small text-muted text-nowrap hide-sm"></span>
         <span class="flex-grow-1"></span>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Riwayat edit">
+            <button type="button" class="btn btn-light border" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+                <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+            <button type="button" class="btn btn-light border" id="redoBtn" title="Redo (Ctrl+Y)" disabled>
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+        </div>
         <button type="button" class="btn btn-light border btn-sm" id="bgBtn">
             <i class="bi bi-image me-1"></i><span class="hide-sm">Ganti background</span>
         </button>
@@ -516,7 +621,7 @@
 
             {{-- ============ TAB DATA ============ --}}
             <div class="ed-pane d-none" id="t-data">
-                <p class="form-text mt-0">Satu baris = satu sertifikat. Kolom mengikuti label elemen teks. Header CSV harus sama dengan label.</p>
+                <p class="form-text mt-0">Satu baris = satu sertifikat. Kolom <b>Nama Penerima</b>, <b>Nomor Sertifikat</b>, dan <b>Email</b> selalu ada, lalu diikuti label elemen teks. Jika Nama kosong, dipakai isi elemen teks pertama. Jika Nomor kosong, dibuat otomatis. Header CSV harus sama dengan nama kolom.</p>
                 <p class="form-text mt-0"><strong>Tata cara: </strong>Download template &rarr; Edit dan masukkan data sesuai label elemen &rarr; Save as sebagai format CSV &rarr; Upload file CSV</p>
                 <div class="d-flex flex-wrap gap-2 mb-2">
                     <button type="button" class="btn btn-outline-success btn-sm" id="importBtn">
@@ -569,7 +674,7 @@
     </div>
 </div>
 
-<!-- Modal Ekspor -->
+<!-- Modal Ekspor Nomor-->
 <div class="modal fade" id="exportModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -732,10 +837,101 @@ window.__ED__ = {
         s.className = 'small text-nowrap hide-sm ' + (cls || 'text-muted');
     }
 
-    function dirty() {
-        S.dirty = true;
-        setStatus('Belum disimpan', 'text-warning');
+    /* ---------- undo / redo (frontend history) ---------- */
+const MAX_HIST = 50;
+const hist = { past: [], future: [], restoring: false, timer: null, last: null };
+
+function snapshotState() {
+    return JSON.stringify({
+        fields: S.fields, rows: S.rows, bg: S.bg, bgData: S.bgData,
+        w: S.w, h: S.h, sel: S.sel,
+    });
+}
+
+function updateHistBtns() {
+    const u = $('undoBtn'), r = $('redoBtn');
+    if (u) u.disabled = hist.past.length === 0;
+    if (r) r.disabled = hist.future.length === 0;
+}
+
+function commitHist() {
+    if (hist.restoring) return;
+    const snap = snapshotState();
+    if (snap === hist.last) return;
+    if (hist.last !== null) {
+        hist.past.push(hist.last);
+        if (hist.past.length > MAX_HIST) hist.past.shift();
+        hist.future = [];
     }
+    hist.last = snap;
+    updateHistBtns();
+}
+
+function scheduleHist() {
+    if (hist.restoring) return;
+    clearTimeout(hist.timer);
+    hist.timer = setTimeout(commitHist, 250);
+}
+
+function applySnapshot(snap) {
+    const st = JSON.parse(snap);
+    hist.restoring = true;
+    S.fields = st.fields;
+    S.rows = st.rows;
+    S.bg = st.bg;
+    S.bgData = st.bgData;
+    S.w = st.w;
+    S.h = st.h;
+    S.sel = st.sel && S.fields.some(f => f.id === st.sel) ? st.sel : null;
+    render();
+    renderPrev();
+    if (!$('t-data').classList.contains('d-none')) renderData();
+    S.dirty = true;
+    setStatus('Belum disimpan', 'text-warning');
+    hist.last = snap;
+    hist.restoring = false;
+    updateHistBtns();
+}
+
+function doUndo() {
+    clearTimeout(hist.timer);
+    commitHist();
+    if (!hist.past.length) return;
+    hist.future.push(hist.last);
+    applySnapshot(hist.past.pop());
+}
+
+function doRedo() {
+    clearTimeout(hist.timer);
+    if (!hist.future.length) return;
+    hist.past.push(hist.last);
+    applySnapshot(hist.future.pop());
+}
+
+function duplicateSel() {
+    const f = cur();
+    if (!f) return;
+    commitHist();
+    const copy = JSON.parse(JSON.stringify(f));
+    copy.id = uid();
+    copy.x = Math.round((copy.x || 0) + 20);
+    copy.y = Math.round((copy.y || 0) + 20);
+    S.fields.push(copy);
+    S.sel = copy.id;
+    render();
+    dirty();
+}
+
+hist.last = snapshotState();
+$('undoBtn')?.addEventListener('click', doUndo);
+$('redoBtn')?.addEventListener('click', doRedo);
+updateHistBtns();
+
+function dirty() {
+    S.dirty = true;
+    setStatus('Belum disimpan', 'text-warning');
+    scheduleHist();
+}
 
     function errMsg(j, res) {
         if (j && j.errors) {
@@ -992,7 +1188,7 @@ window.__ED__ = {
         $('pW').value = Math.round(f.w);
     }
 
-    /* ---------- panel properti ---------- */
+    /* ---------- panel properti drag ---------- */
     FONTS.forEach(n => {
         const o = document.createElement('option');
         o.value = n;
@@ -1280,37 +1476,56 @@ window.__ED__ = {
     });
 
     const endDrag = () => {
-        drag = null;
-        guide.style.display = 'none';
-    };
+    if (drag) commitHist();
+    drag = null;
+    guide.style.display = 'none';
+};
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
 
-    document.addEventListener('keydown', e => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-            e.preventDefault();
-            doSave();
-            return;
-        }
-        const tag = (e.target.tagName || '').toLowerCase();
-        if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable) return;
-        const f = cur();
-        if (!f) return;
-        if (e.key === 'Delete' || e.key === 'Backspace') {
-            e.preventDefault();
-            removeSel();
-        } else if (e.key.indexOf('Arrow') === 0) {
-            e.preventDefault();
-            const d = e.shiftKey ? 10 : 1;
-            if (e.key === 'ArrowLeft') f.x -= d;
-            if (e.key === 'ArrowRight') f.x += d;
-            if (e.key === 'ArrowUp') f.y -= d;
-            if (e.key === 'ArrowDown') f.y += d;
-            place(node(f.id), f);
-            syncGeo(f);
-            dirty();
-        }
-    });
+   document.addEventListener('keydown', e => {
+    const key = (e.key || '').toLowerCase();
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && key === 's') {
+        e.preventDefault();
+        doSave();
+        return;
+    }
+    const tag = (e.target.tagName || '').toLowerCase();
+    const isTyping = ['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable;
+    if (mod && !isTyping) {
+        if (key === 'z' && !e.shiftKey) { e.preventDefault(); doUndo(); return; }
+        if (key === 'y' || (key === 'z' && e.shiftKey)) { e.preventDefault(); doRedo(); return; }
+        if (key === 'd' && cur()) { e.preventDefault(); duplicateSel(); return; }
+    }
+    if (isTyping) return;
+    const f = cur();
+    if (!f) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        removeSel();
+    } else if (e.key.indexOf('Arrow') === 0) {
+        e.preventDefault();
+        const d = e.shiftKey ? 10 : 1;
+        if (e.key === 'ArrowLeft') f.x -= d;
+        if (e.key === 'ArrowRight') f.x += d;
+        if (e.key === 'ArrowUp') f.y -= d;
+        if (e.key === 'ArrowDown') f.y += d;
+        place(node(f.id), f);
+        syncGeo(f);
+        dirty();
+    }
+});
+/* ---------- Ctrl + Scroll zoom ---------- */
+$('stageWrap').addEventListener('wheel', e => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    S.fit = false;
+    S.zoom = e.deltaY < 0
+        ? Math.min(3, S.zoom * 1.1)
+        : Math.max(0.1, S.zoom / 1.1);
+    applyZoom();
+}, { passive: false });
 
     /* ---------- zoom & pratinjau baris ---------- */
     $('zoomIn').addEventListener('click', () => {
@@ -1361,21 +1576,37 @@ window.__ED__ = {
     });
 
     /* ---------- tab data ---------- */
+        /* ---------- tab data ---------- */
     const MAX_SHOW = 300;
 
+    // Kolom bawaan: selalu ada di tabel, sama seperti di CSV import / template Excel
+    const SYS_COLS = [
+        { key: 'NamaPenerima',    label: 'Nama Penerima',    ph: 'otomatis: elemen teks pertama' },
+        { key: 'NomorSertifikat', label: 'Nomor Sertifikat', ph: 'otomatis: 001/KODE/TAHUN' },
+        { key: 'Email',           label: 'Email',            ph: '' },
+    ];
+    const SYS_NORM = SYS_COLS.map(c => norm(c.key));
+
+    // label elemen teks yang bentrok dengan kolom bawaan tidak ditampilkan dobel
+    const tableLabels = () => dataLabels().filter(l => !SYS_NORM.includes(norm(l)));
+
     function renderData() {
-        const labels = dataLabels(), t = $('dtable');
+        const labels = tableLabels(), t = $('dtable');
         $('rowCount').textContent = S.rows.length || '';
         t.innerHTML = '';
-        if (!labels.length) {
-            t.innerHTML = '<div class="p-3 small text-muted">Tambahkan elemen teks dulu. Setiap label elemen teks menjadi satu kolom.</div>';
-            return;
-        }
+
+        const cols = SYS_COLS.map(c => ({ key: c.key, ph: c.ph }))
+            .concat(labels.map(l => ({ key: l, ph: '' })));
 
         const tbl = document.createElement('table');
         tbl.className = 'table table-sm table-bordered mb-0 align-middle';
         const head = document.createElement('tr');
         head.innerHTML = '<th>#</th>';
+        SYS_COLS.forEach(c => {
+            const th = document.createElement('th');
+            th.textContent = c.label;
+            head.appendChild(th);
+        });
         labels.forEach(l => {
             const th = document.createElement('th');
             th.textContent = l;
@@ -1405,12 +1636,13 @@ window.__ED__ = {
                 renderData();
             };
             tr.appendChild(n);
-            labels.forEach(l => {
+            cols.forEach(c => {
                 const td = document.createElement('td'), inp = document.createElement('input');
                 inp.className = 'form-control form-control-sm';
-                inp.value = getVal(row, l);
+                inp.value = getVal(row, c.key);
+                inp.placeholder = c.ph;
                 inp.addEventListener('input', () => {
-                    row[l] = inp.value;
+                    row[c.key] = inp.value;
                     dirty();
                     if (i === S.prev) refreshContent();
                 });
@@ -1599,7 +1831,7 @@ window.__ED__ = {
     setStatus('Siap');
 })();
 
-/* ---------- EKSPOR ---------- */
+/* ---------- EKSPOR keydown ---------- */
 const expBtn = document.getElementById('exportBtn');
 const expModal = new bootstrap.Modal(document.getElementById('exportModal'));
 const expList = document.getElementById('expList');
@@ -1633,7 +1865,7 @@ function renderExportList(data) {
         div.innerHTML = `
             <input class="form-check-input exp-item" type="checkbox" value="${r.id}" id="exp_${r.id}" checked>
             <label class="form-check-label" for="exp_${r.id}">
-                <b>${r.NamaPenerima}</b> <span class="text-muted small">(${r.NomorSertifikat})</span>
+                <b>${r.NamaPenerima}</b> <span class="text-muted small">(${r.NomorSertifikat})</span><span class="text-muted small">(${r.Email})</span>
             </label>
         `;
         expList.appendChild(div);
