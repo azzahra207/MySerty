@@ -50,7 +50,7 @@ class TelegramBotController extends Controller
 
         try {
             $responseZahra1 = Http::post("https://api.telegram.org/bot".env('TELEGRAM_BOT_TOKEN')."/sendMessage", [
-                'chat_id' => env('TELEGRAM_CHAT_ZAHRA'),
+                'chat_id' => env('TELEGRAM_ID_ZAHRA'),
                 'text' => $text,
                 'parse_mode' => 'HTML'
             ]);

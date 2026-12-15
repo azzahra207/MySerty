@@ -20,6 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
 
     <style>
         * {
@@ -1273,7 +1274,17 @@
     });
 </script>
 @endif
-
+@if($errors->any())
+<script>
+    Swal.fire({
+        title: "Periksa Kembali Input Anda",
+        html: `{!! implode('<br>', $errors->all()) !!}`,
+        icon: "warning",
+        confirmButtonText: "Ok"
+    });
+</script>
+@endif
+<script src="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js"></script>
     <script>
         // ===== SIDEBAR =====
         const bodyEl = document.body;
@@ -1432,51 +1443,6 @@
         });
     });
 })();
-
-(
-    function()
-    {
-        if(!window.chatbase||window.chatbase("getState")!=="initialized")
-        {
-            window.chatbase=(...arguments)=>
-            {
-                if(!window.chatbase.q)
-                {
-                    window.chatbase.q=[]
-                }
-                window.chatbase.q.push(arguments)
-            };
-            window.chatbase=new 
-            Proxy(
-                window.chatbase,
-                {
-                    get(target,prop)
-                    {
-                        if(prop==="q")
-                        {
-                            return target.q
-                        }
-                        return(...args)=>target(prop,...args)
-                    }
-                }
-            )
-        }
-        const onLoad=function(){
-            const script=document.createElement("script");
-            script.src="https://www.chatbase.co/embed.min.js";
-            script.id="8JAV-sSwxrHGcbBH1hTIy";
-            script.domain="www.chatbase.co";
-            document.body.appendChild(script)};
-            if(document.readyState==="complete")
-            {
-                onLoad()
-            } else{
-                window.addEventListener("load",onLoad)
-            }
-        }
-    )
-    ();
-
     // ini form kritik saran
 // Form kritik saran - Versi sederhana (sticky button dengan popup)
 document.addEventListener('DOMContentLoaded', function() {
@@ -1493,13 +1459,13 @@ function createFeedbackButton() {
     // Buat tombol sticky
     const feedbackButton = document.createElement('button');
     feedbackButton.id = 'feedback-sticky-button';
-    feedbackButton.innerHTML = '<img src="/images/Chat.png" alt="Kritik" style="width: 24px; height: 24px;">';
+    feedbackButton.innerHTML = '<img src="/images/Chat.png" alt="Kritik" style="width: 30px; height: 30px;">';
     feedbackButton.setAttribute('aria-label', 'Kritik dan Saran');
     feedbackButton.title = 'Kritik dan Saran';
     feedbackButton.style.cssText = `
         position: fixed;
-        bottom: 80px;
-        right: 10px;
+        bottom: 90px;
+        right: 25px;
         width: 60px;
         height: 60px;
         border-radius: 50%;
@@ -1514,7 +1480,7 @@ function createFeedbackButton() {
         z-index: 9999;
     `;
 
-    // Buat modal/popup dengan form submit biasa
+    // Buat modal/popup dengan form submit hover biasa
     const modalHTML = `
         <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
@@ -1696,7 +1662,7 @@ function createFeedbackButton() {
     // Hover effects
     feedbackButton.addEventListener('mouseenter', function() {
         this.style.transform = 'scale(1.1)';
-        this.style.backgroundColor = '#a7d6af';
+        this.style.backgroundColor = 'var(--navy-soft)';
     });
     
     feedbackButton.addEventListener('mouseleave', function() {
@@ -1719,7 +1685,17 @@ function createFeedbackButton() {
     
     console.log('Tombol kritik saran berhasil dibuat');
 }
-    </script>
+function hitungKarakterFeedback() {
+        var message = document.getElementById('feedbackMessage').value;
+        var info = document.getElementById('info');
+        info.textContent = message.length + " / 200";
+    }
+  fetch("https://vdk-viber-runtime-prod.bot.botpress.host/edge/bots/942c644a-0d13-45fc-a3bd-1fdde79f90b6/config")
+    .then((res) => res.json())
+    .then(({ webchat }) =>
+      VdkEdgeWebchat.mount({ ...webchat, mode: "bubble", baseUrl: "https://vdk-viber-runtime-prod.bot.botpress.host", botId: "942c644a-0d13-45fc-a3bd-1fdde79f90b6" })
+    )
+</script>
 
     @stack('scripts')
 </body>
