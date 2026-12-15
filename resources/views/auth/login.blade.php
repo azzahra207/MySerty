@@ -55,7 +55,9 @@
             @endif
         </div>
 
-        <a href="{{route('google.login')}}" class="btn btn-light mb-2">Login dengan Google</a>
+        <a href="{{route('google.login')}}" class="btn btn-light mb-2 align-items-center d-flex border mb-3" >
+            <img style="width:30px;" class="h-auto mr-2" src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Google_Favicon_2025.svg/250px-Google_Favicon_2025.svg.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail" alt="">
+             Login dengan Google</a>
 
         <button type="submit" class="btn btn-emas btn-lg fw-bold w-100 mb-3">Masuk</button>
 

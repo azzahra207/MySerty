@@ -1139,17 +1139,25 @@
         </nav>
         <div class="sidebar-footer">
             <div class="sidebar-user">
+                @if(auth()->check())
                 <div class="sidebar-avatar">
                     @if(auth()->user()->foto)
-                        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
+                    <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
                     @else
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                     @endif
                 </div>
                 <div class="sidebar-user-info">
                     <div class="sidebar-user-name">{{auth()->user()->name}}</div>
-                    <div class="sidebar-user-role">{{auth()->user()->email}}</div>
+                    <div class="sidebar-user-role">{{auth()->user()->username}}</div>
                 </div>
+                @else
+                <div class="sidebar-avatar">U</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-name">Your Name</div>
+                    <div class="sidebar-user-role">username</div>
+                </div>
+                @endif
             </div>
         </div>
     </aside>
@@ -1213,7 +1221,7 @@
                                 @auth         
                                     <div class="profile-dropdown-user">
                                         <div class="profile-dropdown-name">{{ auth()->user()->name }}</div>
-                                        <div class="profile-dropdown-email">{{ auth()->user()->email }}</div>
+                                        <div class="profile-dropdown-email">{{ auth()->user()->username }}</div>
                                     </div>
                                 @endauth
                             </div>
