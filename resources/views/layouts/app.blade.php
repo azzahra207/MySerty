@@ -1432,6 +1432,293 @@
         });
     });
 })();
+
+(
+    function()
+    {
+        if(!window.chatbase||window.chatbase("getState")!=="initialized")
+        {
+            window.chatbase=(...arguments)=>
+            {
+                if(!window.chatbase.q)
+                {
+                    window.chatbase.q=[]
+                }
+                window.chatbase.q.push(arguments)
+            };
+            window.chatbase=new 
+            Proxy(
+                window.chatbase,
+                {
+                    get(target,prop)
+                    {
+                        if(prop==="q")
+                        {
+                            return target.q
+                        }
+                        return(...args)=>target(prop,...args)
+                    }
+                }
+            )
+        }
+        const onLoad=function(){
+            const script=document.createElement("script");
+            script.src="https://www.chatbase.co/embed.min.js";
+            script.id="8JAV-sSwxrHGcbBH1hTIy";
+            script.domain="www.chatbase.co";
+            document.body.appendChild(script)};
+            if(document.readyState==="complete")
+            {
+                onLoad()
+            } else{
+                window.addEventListener("load",onLoad)
+            }
+        }
+    )
+    ();
+
+    // ini form kritik saran
+// Form kritik saran - Versi sederhana (sticky button dengan popup)
+document.addEventListener('DOMContentLoaded', function() {
+    // Tunggu sebentar untuk memastikan halaman sudah siap
+    setTimeout(createFeedbackButton, 1000);
+});
+
+function createFeedbackButton() {
+    // Cek apakah sudah ada
+    if (document.getElementById('feedback-sticky-button')) {
+        return;
+    }
+    
+    // Buat tombol sticky
+    const feedbackButton = document.createElement('button');
+    feedbackButton.id = 'feedback-sticky-button';
+    feedbackButton.innerHTML = '<img src="/images/icon-kritik.png" alt="Kritik" style="width: 24px; height: 24px;">';
+    feedbackButton.setAttribute('aria-label', 'Kritik dan Saran');
+    feedbackButton.title = 'Kritik dan Saran';
+    feedbackButton.style.cssText = `
+        position: fixed;
+        bottom: 80px;
+        right: 10px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: #fff;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        transition: all 0.3s ease;
+        z-index: 9999;
+    `;
+
+    // Buat modal/popup dengan form submit biasa
+    const modalHTML = `
+        <div class="modal fade" id="feedbackModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 overflow-hidden" style="background: transparent;">
+            <!-- Background dengan efek glass -->
+            <div class="position-absolute top-0 start-0 w-100 h-100" 
+                 style="background: linear-gradient(135deg, rgba(34, 136, 32, 0.9) 0%, rgba(4, 92, 36, 0.95) 100%); 
+                        backdrop-filter: blur(10px); 
+                        -webkit-backdrop-filter: blur(10px);">
+            </div>
+            
+            <!-- Efek dekoratif -->
+            <div class="position-absolute top-0 start-0 w-100 h-100 overflow-hidden">
+                <div class="position-absolute" style="top: -50px; right: -50px; width: 150px; height: 150px; 
+                     background: rgba(255, 255, 255, 0.1); border-radius: 50%;"></div>
+                <div class="position-absolute" style="bottom: -30px; left: -30px; width: 100px; height: 100px; 
+                     background: rgba(255, 255, 255, 0.08); border-radius: 50%;"></div>
+                <div class="position-absolute" style="top: 30%; left: 10%; width: 60px; height: 60px; 
+                     background: rgba(255, 255, 255, 0.05); border-radius: 20px; transform: rotate(45deg);"></div>
+            </div>
+            
+            <!-- Konten utama -->
+            <div class="modal-body p-0 position-relative">
+                <div class="row g-0">
+                    <!-- Panel kiri dengan ilustrasi -->
+                    <div class="col-md-5 d-none d-md-flex align-items-center justify-content-center p-5"
+                         style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(5px);">
+                        <div class="text-center">
+                            <div class="mb-4 position-relative">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center" 
+                                     style="width: 100px; height: 100px; background: rgba(255, 255, 255, 0.15);">
+                                    <i class="fas fa-comment-alt fa-3x text-white"></i>
+                                </div>
+                                <div class="position-absolute top-0 end-0 rounded-circle d-inline-flex align-items-center justify-content-center"
+                                     style="width: 40px; height: 40px; background: rgba(255, 255, 255, 0.2);">
+                                    <i class="fas fa-heart text-white fa-sm"></i>
+                                </div>
+                            </div>
+                            <h4 class="text-white mb-3 fw-bold">Suara Anda Berharga</h4>
+                            <p class="text-white-50" style="font-size: 0.9rem;">
+                                Kritik dan saran Anda sangat berarti bagi kami untuk pengembangan wesbite agar lebih baik lagi.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Panel kanan dengan form -->
+                    <div class="col-md-7 p-4 p-md-5" 
+                         style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px);">
+                        <!-- Header -->
+                        <div class="modal-header border-0 pb-3 px-0 pt-0">
+                            <div>
+                                <h5 class="modal-title fw-bold mb-1" style="color: #045c24; font-size: 1.5rem;">
+                                    Kritik & Saran
+                                </h5>
+                                <p class="text-muted mb-0" style="font-size: 0.8rem;">
+                                    Berikan masukan untuk perbaikan kami
+                                </p>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                                    style="opacity: 0.7;"></button>
+                        </div>
+                        
+                        <!-- Form -->
+                        <form method="POST" action="/send-feedback" id="feedbackForm" class="needs-validation" novalidate>
+                            @csrf
+                            
+                            <!-- Nama -->
+                            <div class="mb-4">
+                                <label for="feedbackName" class="form-label fw-semibold mb-2" 
+                                       style="color: #228820;">
+                                    <i class="fas fa-user me-2"></i>Nama Lengkap
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-user text-success"></i>
+                                    </span>
+                                    <input type="text" class="form-control border-start-0 ps-2" 
+                                           id="feedbackName" name="name" required
+                                           placeholder="Masukkan nama Anda"
+                                           style="background-color: white; border-color: #dee2e6;">
+                                    <div class="invalid-feedback">
+                                        Harap masukkan nama lengkap.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Email -->
+                            <div class="mb-4">
+                                <label for="feedbackEmail" class="form-label fw-semibold mb-2" 
+                                       style="color: #228820;">
+                                    <i class="fas fa-envelope me-2"></i>Email
+                                </label>
+                                <div class="input-group input-group-lg">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-envelope text-success"></i>
+                                    </span>
+                                    <input type="email" class="form-control border-start-0 ps-2" 
+                                           id="feedbackEmail" name="email" required
+                                           placeholder="email@contoh.com"
+                                           style="background-color: white; border-color: #dee2e6;">
+                                    <div class="invalid-feedback">
+                                        Harap masukkan alamat email yang valid.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Pesan -->
+                            <div class="mb-5">
+                                <label for="feedbackMessage" class="form-label fw-semibold mb-2" 
+                                       style="color: #228820;">
+                                    <i class="fas fa-edit me-2"></i>Kritik dan Saran
+                                </label>
+                                <div class="position-relative">
+                                    <textarea class="form-control p-3" id="feedbackMessage" 
+                                              name="message" rows="4" required maxlength="200"
+                                              oninput="hitungKarakterFeedback()"
+                                              placeholder="Tuliskan masukan Anda di sini..."
+                                              style="background-color: white; 
+                                                     border: 1px solid #dee2e6;
+                                                     border-radius: 10px;
+                                                     resize: vertical;
+                                                     transition: all 0.3s;"></textarea>
+                                                     <p id="info">0 / 200</p>
+                                    <div class="invalid-feedback">
+                                        Harap tuliskan kritik dan saran Anda.
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Tombol Submit -->
+                            <button type="submit" class="btn w-100 py-3 fw-bold position-relative overflow-hidden"
+                                    style="background: linear-gradient(to right, #228820, #045c24); 
+                                           color: white; 
+                                           border: none;
+                                           border-radius: 12px;
+                                           font-size: 1.1rem;
+                                           transition: all 0.3s ease;">
+                                <span class="position-relative z-2">
+                                    <i class="fas fa-paper-plane me-2"></i>Kirim Feedback
+                                </span>
+                                <div class="position-absolute top-0 start-0 w-100 h-100"
+                                     style="background: linear-gradient(to right, #045c24, #228820); 
+                                            opacity: 0; 
+                                            transition: opacity 0.3s;">
+                                </div>
+                            </button>
+                            
+                            <!-- Informasi privasi -->
+                            <div class="mt-3 text-center">
+                                <small class="text-muted">
+                                    <i class="fas fa-lock me-1"></i>
+                                    Data Anda akan dijaga kerahasiaannya
+                                </small>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+    `;
+    
+    // Tambahkan modal ke body
+    const modalContainer = document.createElement('div');
+    modalContainer.innerHTML = modalHTML;
+    document.body.appendChild(modalContainer);
+    
+    // Tambahkan tombol ke body
+    document.body.appendChild(feedbackButton);
+    
+    // Event listener untuk tombol
+    feedbackButton.addEventListener('click', function() {
+        const modal = new bootstrap.Modal(document.getElementById('feedbackModal'));
+        modal.show();
+    });
+    
+    // Hover effects
+    feedbackButton.addEventListener('mouseenter', function() {
+        this.style.transform = 'scale(1.1)';
+        this.style.backgroundColor = '#a7d6af';
+    });
+    
+    feedbackButton.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+        this.style.backgroundColor = '#fff';
+    });
+    
+    // Handle form submission - BIARKAN FORM SUBMIT NORMAL
+    document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+        // BIARKAN form submit normal, jangan preventDefault
+        // SweetAlert akan muncul otomatis dari session flash
+        
+        // Optional: Tampilkan loading sebelum submit
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.textContent = 'Mengirim...';
+        submitBtn.disabled = true;
+        
+        // Form akan redirect, jadi tidak perlu handle response
+    });
+    
+    console.log('Tombol kritik saran berhasil dibuat');
+}
     </script>
 
     @stack('scripts')

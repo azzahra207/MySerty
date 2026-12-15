@@ -45,8 +45,10 @@ Route::middleware(['auth'])->group(function () {
     Route::put('/pengaturan/password', [PengaturanController::class, 'updatePassword'])->name('pengaturan.password');
     });
 
-    
 
+    
+Route::post('/telegram/webhook', [App\Http\Controllers\TelegramBotController::class, 'webhook']);
+Route::post('/send-feedback', [App\Http\Controllers\TelegramBotController::class, 'handleFeedback']);
 
 Route::get('/auth/google', [GoogleController::class, 'redirect'])->name('google.login');
 Route::get('/auth/google/callback', [GoogleController::class, 'callback']);
