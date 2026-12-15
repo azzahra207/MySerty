@@ -1493,7 +1493,7 @@ function createFeedbackButton() {
     // Buat tombol sticky
     const feedbackButton = document.createElement('button');
     feedbackButton.id = 'feedback-sticky-button';
-    feedbackButton.innerHTML = '<img src="/images/icon-kritik.png" alt="Kritik" style="width: 24px; height: 24px;">';
+    feedbackButton.innerHTML = '<img src="/images/Chat.png" alt="Kritik" style="width: 24px; height: 24px;">';
     feedbackButton.setAttribute('aria-label', 'Kritik dan Saran');
     feedbackButton.title = 'Kritik dan Saran';
     feedbackButton.style.cssText = `
