@@ -1503,7 +1503,6 @@ function createFeedbackButton() {
         width: 60px;
         height: 60px;
         border-radius: 50%;
-        background-color: #fff;
         color: white;
         font-size: 24px;
         cursor: pointer;
@@ -1522,7 +1521,7 @@ function createFeedbackButton() {
         <div class="modal-content border-0 overflow-hidden" style="background: transparent;">
             <!-- Background dengan efek glass -->
             <div class="position-absolute top-0 start-0 w-100 h-100" 
-                 style="background: linear-gradient(135deg, rgba(34, 136, 32, 0.9) 0%, rgba(4, 92, 36, 0.95) 100%); 
+                 style="     
                         backdrop-filter: blur(10px); 
                         -webkit-backdrop-filter: blur(10px);">
             </div>
@@ -1542,7 +1541,7 @@ function createFeedbackButton() {
                 <div class="row g-0">
                     <!-- Panel kiri dengan ilustrasi -->
                     <div class="col-md-5 d-none d-md-flex align-items-center justify-content-center p-5"
-                         style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(5px);">
+                         style="background: linear-gradient(135deg, var(--blue-light) 0%, var(--navy) 100%); backdrop-filter: blur(5px);">
                         <div class="text-center">
                             <div class="mb-4 position-relative">
                                 <div class="rounded-circle d-inline-flex align-items-center justify-content-center" 
@@ -1562,12 +1561,12 @@ function createFeedbackButton() {
                     </div>
                     
                     <!-- Panel kanan dengan form -->
-                    <div class="col-md-7 p-4 p-md-5" 
-                         style="background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px);">
+                    <div class="card col-md-7 p-4 p-md-5" 
+                         style="">
                         <!-- Header -->
                         <div class="modal-header border-0 pb-3 px-0 pt-0">
                             <div>
-                                <h5 class="modal-title fw-bold mb-1" style="color: #045c24; font-size: 1.5rem;">
+                                <h5 class="modal-title fw-bold mb-1" style="font-size: 1.5rem;color:var(--emas)">
                                     Kritik & Saran
                                 </h5>
                                 <p class="text-muted mb-0" style="font-size: 0.8rem;">
@@ -1585,17 +1584,17 @@ function createFeedbackButton() {
                             <!-- Nama -->
                             <div class="mb-4">
                                 <label for="feedbackName" class="form-label fw-semibold mb-2" 
-                                       style="color: #228820;">
+                                      style="color:var(--emas-tua)" >
                                     <i class="fas fa-user me-2"></i>Nama Lengkap
                                 </label>
                                 <div class="input-group input-group-lg">
-                                    <span class="input-group-text bg-white border-end-0">
-                                        <i class="fas fa-user text-success"></i>
+                                    <span class="input-group-text border-end-0">
+                                        <i class="fas fa-user text-warning-emphasis"></i>
                                     </span>
                                     <input type="text" class="form-control border-start-0 ps-2" 
                                            id="feedbackName" name="name" required
                                            placeholder="Masukkan nama Anda"
-                                           style="background-color: white; border-color: #dee2e6;">
+                                           style="background-color: white; border-color: var(--emas);color:#000;">
                                     <div class="invalid-feedback">
                                         Harap masukkan nama lengkap.
                                     </div>
@@ -1605,17 +1604,17 @@ function createFeedbackButton() {
                             <!-- Email -->
                             <div class="mb-4">
                                 <label for="feedbackEmail" class="form-label fw-semibold mb-2" 
-                                       style="color: #228820;">
+                                     style="color:var(--emas-tua)"  >
                                     <i class="fas fa-envelope me-2"></i>Email
                                 </label>
                                 <div class="input-group input-group-lg">
-                                    <span class="input-group-text bg-white border-end-0">
-                                        <i class="fas fa-envelope text-success"></i>
+                                    <span class="input-group-text border-end-0">
+                                        <i class="fas fa-envelope text-warning-emphasis"></i>
                                     </span>
                                     <input type="email" class="form-control border-start-0 ps-2" 
                                            id="feedbackEmail" name="email" required
                                            placeholder="email@contoh.com"
-                                           style="background-color: white; border-color: #dee2e6;">
+                                           style="background-color: white; border-color: var(--emas);color:#000;">
                                     <div class="invalid-feedback">
                                         Harap masukkan alamat email yang valid.
                                     </div>
@@ -1625,7 +1624,7 @@ function createFeedbackButton() {
                             <!-- Pesan -->
                             <div class="mb-5">
                                 <label for="feedbackMessage" class="form-label fw-semibold mb-2" 
-                                       style="color: #228820;">
+                                     style="color:var(--emas-tua)"  >
                                     <i class="fas fa-edit me-2"></i>Kritik dan Saran
                                 </label>
                                 <div class="position-relative">
@@ -1634,7 +1633,8 @@ function createFeedbackButton() {
                                               oninput="hitungKarakterFeedback()"
                                               placeholder="Tuliskan masukan Anda di sini..."
                                               style="background-color: white; 
-                                                     border: 1px solid #dee2e6;
+                                                     border: 1px solid var(--emas);
+                                                     color:#000;
                                                      border-radius: 10px;
                                                      resize: vertical;
                                                      transition: all 0.3s;"></textarea>
@@ -1647,7 +1647,7 @@ function createFeedbackButton() {
                             
                             <!-- Tombol Submit -->
                             <button type="submit" class="btn w-100 py-3 fw-bold position-relative overflow-hidden"
-                                    style="background: linear-gradient(to right, #228820, #045c24); 
+                                    style="background: linear-gradient(to right, var(--emas-tua), var(--emas-hover)); 
                                            color: white; 
                                            border: none;
                                            border-radius: 12px;
@@ -1657,7 +1657,7 @@ function createFeedbackButton() {
                                     <i class="fas fa-paper-plane me-2"></i>Kirim Feedback
                                 </span>
                                 <div class="position-absolute top-0 start-0 w-100 h-100"
-                                     style="background: linear-gradient(to right, #045c24, #228820); 
+                                     style="background: linear-gradient(to right, var(--emas), var(--emas-teks)); 
                                             opacity: 0; 
                                             transition: opacity 0.3s;">
                                 </div>
