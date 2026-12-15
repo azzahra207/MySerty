@@ -1139,10 +1139,16 @@
         </nav>
         <div class="sidebar-footer">
             <div class="sidebar-user">
-                <div class="sidebar-avatar">A</div>
+                <div class="sidebar-avatar">
+                    @if(auth()->user()->foto)
+                        <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="" class="rounded-circle h-100" style="object-fit: cover">
+                    @else
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    @endif
+                </div>
                 <div class="sidebar-user-info">
-                    <div class="sidebar-user-name">Admin</div>
-                    <div class="sidebar-user-role">Owner</div>
+                    <div class="sidebar-user-name">{{auth()->user()->name}}</div>
+                    <div class="sidebar-user-role">{{auth()->user()->email}}</div>
                 </div>
             </div>
         </div>
